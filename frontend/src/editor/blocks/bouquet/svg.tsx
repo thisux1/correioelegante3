@@ -205,7 +205,7 @@ function WrapAndRibbon({
         {celofane && (
           <g>
             {scene.sparkles.map((sp, i) => (
-              <circle key={i} cx={sp.x} cy={sp.y} r={0.55} fill="#ffffff" opacity={0.85} />
+              <circle key={i} cx={sp.x} cy={sp.y} r={0.55} fill="#fda4af" opacity={0.85} />
             ))}
             <path d="M33 88 L38 99" stroke={wrapPal.light} strokeWidth={0.9} strokeLinecap="round" />
             <path d="M60 90 L55 102" stroke={wrapPal.light} strokeWidth={0.9} strokeLinecap="round" />
@@ -313,7 +313,7 @@ export function SvgBouquet({
   return (
     <motion.svg
       viewBox="0 0 96 124"
-      className="mx-auto h-auto w-full max-w-[320px] drop-shadow-sm"
+      className="mx-auto h-auto w-full max-w-[300px] drop-shadow-sm"
       role="img"
       aria-label={ariaLabel}
       data-testid="bouquet-art"

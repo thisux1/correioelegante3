@@ -85,7 +85,7 @@ describe('BouquetBlock', () => {
     // Preview não exibe controles de edição.
     expect(container.querySelector('input')).toBeNull()
     expect(container.querySelector('select')).toBeNull()
-    expect(container.textContent).not.toContain('Gerar outro')
+    expect(container.textContent).not.toContain('Embaralhar arranjo')
   })
 
   it('o mesmo seed produz arte idêntica em renderizações separadas', async () => {
@@ -112,7 +112,7 @@ describe('BouquetBlock', () => {
     }
   })
 
-  it('"Gerar outro" troca o seed via onUpdate', async () => {
+  it('"Embaralhar arranjo" troca o seed via onUpdate', async () => {
     let updatedBlock = makeBlock()
     const onUpdate: NonNullable<BlockComponentProps['onUpdate']> = vi.fn(
       (updater) => {
@@ -123,7 +123,7 @@ describe('BouquetBlock', () => {
     await renderBlock(container, makeBlock(), 'edit', onUpdate)
 
     const reseedBtn = Array.from(container.querySelectorAll('button')).find(
-      (btn) => btn.textContent?.includes('Gerar outro'),
+      (btn) => btn.textContent?.includes('Embaralhar arranjo'),
     ) as HTMLButtonElement
     expect(reseedBtn).toBeDefined()
 

@@ -88,7 +88,7 @@ export function MargaridaHead({ ramp, gid, bloom, delay }: FlowerHeadProps): JSX
             <path
               d={PETAL_D}
               fill={`url(#${gid}-petal)`}
-              stroke={ramp.d}
+              stroke={ramp.o}
               strokeWidth={0.22}
               opacity={0.95}
             />
@@ -109,7 +109,7 @@ export function MargaridaHead({ ramp, gid, bloom, delay }: FlowerHeadProps): JSX
             <path
               d={PETAL_D}
               fill={`url(#${gid}-petal)`}
-              stroke={ramp.d}
+              stroke={ramp.o}
               strokeWidth={0.24}
             />
             <path

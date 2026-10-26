@@ -27,7 +27,7 @@ export const SPRITE: readonly string[] = [
   '......ggg......',
 ]
 
-export const PETAL = '#fdf8ee'
+export const PETAL = '#f4ead4'
 
 export const FIXED: Record<string, string> = {
   e: '#ffd54a',

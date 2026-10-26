@@ -90,7 +90,7 @@ export const GREEN = {
   leafLight: '#6fbb7d',
   leafDark: '#2c5e38',
   filler: '#4d9d5f',
-  breath: '#fffdf5',
+  breath: '#fecdd3',
 } as const
 
 export const LEAF_PALETTE: Record<string, string> = {
@@ -116,11 +116,11 @@ export interface WrapPalette {
 
 export const WRAP_PALETTES: Record<BouquetWrap, WrapPalette> = {
   papel: {
-    light: '#ffe9f0',
-    base: '#ffd3e0',
-    shade: '#f3aebe',
-    deep: '#e58ca0',
-    outline: '#c96b83',
+    light: '#ffe4ec',
+    base: '#fecdd3',
+    shade: '#fda4af',
+    deep: '#f38ba3',
+    outline: '#d14d72',
   },
   juta: {
     light: '#e8c9a0',
@@ -131,9 +131,9 @@ export const WRAP_PALETTES: Record<BouquetWrap, WrapPalette> = {
   },
   celofane: {
     light: '#ffffff',
-    base: '#fdeef3',
-    shade: '#fbd9e5',
-    deep: '#f3bccd',
-    outline: '#e89ab2',
+    base: '#fbd9e5',
+    shade: '#f3bccd',
+    deep: '#eb9eb8',
+    outline: '#d97a9e',
   },
 }

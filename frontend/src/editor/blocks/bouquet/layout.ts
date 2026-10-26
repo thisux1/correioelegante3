@@ -195,7 +195,7 @@ export function buildBouquetArt(props: BouquetBlockProps): BouquetArt {
   } else {
     // Cellophane: scattered sparkle pixels + crinkle shine streaks.
     for (const sp of scene.sparkles) {
-      if (front.has(sp.x, sp.y)) front.set(sp.x, sp.y, '#ffffff')
+      if (front.has(sp.x, sp.y)) front.set(sp.x, sp.y, '#fda4af')
     }
     front.line(33, 88, 38, 99, wrapPal.light)
     front.line(60, 90, 55, 102, wrapPal.light)

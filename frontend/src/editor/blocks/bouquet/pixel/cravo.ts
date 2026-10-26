@@ -30,7 +30,7 @@ export const SPRITE: readonly string[] = [
 ]
 
 /** Base petal hex — the o/d/m/l/h ramp derives from this. */
-export const PETAL = '#ec4899'
+export const PETAL = '#e75480'
 
 /** Non-recolorable chars: calyx greens. */
 export const FIXED: Record<string, string> = {
