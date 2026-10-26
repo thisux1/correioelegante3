@@ -11,9 +11,16 @@
 import { useId } from 'react'
 import { motion } from 'framer-motion'
 import type { BouquetSpecies } from '@/editor/types'
-import { rampFromHex, type ColorRamp } from './color'
+import { rampFromHex } from './color'
 import { SPECIES, GREEN, WRAP_PALETTES } from './sprites'
 import type { BouquetScene, SceneFlower } from './scene'
+import type { FlowerHeadProps } from './heads/types'
+import { RosaHead } from './heads/Rosa'
+import { GirassolHead } from './heads/Girassol'
+import { TulipaHead } from './heads/Tulipa'
+import { MargaridaHead } from './heads/Margarida'
+import { CravoHead } from './heads/Cravo'
+import { LavandaHead } from './heads/Lavanda'
 
 const fmt = (n: number) => Math.round(n * 100) / 100
 
@@ -28,258 +35,13 @@ const leafDelay = (order: number) => stemDelay(order) + 0.45
 const BLOOM_SPRING = { type: 'spring', stiffness: 300, damping: 17 } as const
 
 /* ------------------------------------------------------------------ */
-/* Species heads — drawn in local coordinates, origin at head center.  */
+/* Species heads — one file per species under ./heads, each owning its */
+/* own bloom choreography driven by the shared `bloom`/`delay` gate.   */
 /* ------------------------------------------------------------------ */
-
-function PetalGradient({ id, ramp }: { id: string; ramp: ColorRamp }) {
-  return (
-    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor={ramp.l} />
-      <stop offset="0.55" stopColor={ramp.m} />
-      <stop offset="1" stopColor={ramp.d} />
-    </linearGradient>
-  )
-}
-
-/** Wavy closed path — r(θ) = r + amp·sin(lobes·θ + phase). For the carnation ruffle. */
-function wavyCircle(r: number, amp: number, lobes: number, phase = 0): string {
-  const steps = lobes * 6
-  const pts: string[] = []
-  for (let i = 0; i < steps; i++) {
-    const a = (i / steps) * Math.PI * 2
-    const rr = r + amp * Math.sin(lobes * a + phase)
-    pts.push(`${i === 0 ? 'M' : 'L'}${fmt(rr * Math.cos(a))} ${fmt(rr * Math.sin(a))}`)
-  }
-  return pts.join('') + 'Z'
-}
-
-function RosaHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  const petal = 'M0 1 C-4.6 0 -6.6 -3.6 -4.4 -6.4 C-2.5 -8.6 2.5 -8.6 4.4 -6.4 C6.6 -3.6 4.6 0 0 1 Z'
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-      </defs>
-      {[0, 72, 144, 216, 288].map((a) => (
-        <path
-          key={a}
-          d={petal}
-          transform={`rotate(${a})`}
-          fill={`url(#${gid})`}
-          stroke={ramp.o}
-          strokeWidth={0.35}
-        />
-      ))}
-      {[36, 108, 180, 252, 324].map((a) => (
-        <path
-          key={a}
-          d={petal}
-          transform={`rotate(${a}) scale(0.6)`}
-          fill={ramp.m}
-          stroke={ramp.o}
-          strokeWidth={0.3}
-        />
-      ))}
-      <circle r={2.1} fill={ramp.d} />
-      <path
-        d="M-1 0.2 A1.15 1.15 0 1 1 1.05 -0.55 A0.7 0.7 0 1 1 -0.45 0.95"
-        fill="none"
-        stroke={ramp.h}
-        strokeWidth={0.55}
-        strokeLinecap="round"
-      />
-      <path
-        d="M-3.1 4.6 C-1.4 6.7 1.4 6.7 3.1 4.6 L1.9 7 L0 7.9 L-1.9 7 Z"
-        fill={GREEN.leafDark}
-      />
-    </>
-  )
-}
-
-function GirassolHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  const petal = 'M0 -3 C-1.9 -4.9 -1.8 -8.1 0 -10.4 C1.8 -8.1 1.9 -4.9 0 -3 Z'
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-        <radialGradient id={`${gid}-disk`} cx="0.42" cy="0.4" r="0.75">
-          <stop offset="0" stopColor="#7d4e24" />
-          <stop offset="0.6" stopColor="#5d3a1a" />
-          <stop offset="1" stopColor="#3a2410" />
-        </radialGradient>
-      </defs>
-      {Array.from({ length: 14 }, (_, i) => (
-        <path
-          key={i}
-          d={petal}
-          transform={`rotate(${fmt(i * (360 / 14))}) scale(${i % 2 === 0 ? 1 : 0.9})`}
-          fill={`url(#${gid})`}
-          stroke={ramp.d}
-          strokeWidth={0.28}
-        />
-      ))}
-      <circle r={3.7} fill={`url(#${gid}-disk)`} stroke="#2a1709" strokeWidth={0.3} />
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2 + 0.4
-        return (
-          <circle
-            key={i}
-            cx={fmt(2.1 * Math.cos(a))}
-            cy={fmt(2.1 * Math.sin(a))}
-            r={0.42}
-            fill={i % 2 === 0 ? '#e0a83c' : '#8a5a2a'}
-          />
-        )
-      })}
-      <circle r={0.8} fill="#4a2c14" />
-    </>
-  )
-}
-
-function TulipaHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-      </defs>
-      {[-24, 24].map((a) => (
-        <path
-          key={a}
-          d="M0 3 C-3.8 2.6 -5.4 -1.4 -3.8 -5 C-2.6 -7.6 2.6 -7.6 3.8 -5 C5.4 -1.4 3.8 2.6 0 3 Z"
-          transform={`rotate(${a})`}
-          fill={ramp.d}
-          stroke={ramp.o}
-          strokeWidth={0.28}
-        />
-      ))}
-      <path
-        d="M0 3.4 C-3.4 3.2 -4.8 -0.8 -3.4 -4 L-1.7 -6.8 L0 -5.4 L1.7 -6.8 L3.4 -4 C4.8 -0.8 3.4 3.2 0 3.4 Z"
-        fill={`url(#${gid})`}
-        stroke={ramp.o}
-        strokeWidth={0.32}
-      />
-      <path
-        d="M0 -4.6 L0 1.8"
-        stroke={ramp.d}
-        strokeWidth={0.4}
-        strokeLinecap="round"
-        opacity={0.55}
-      />
-      <path d="M-2.4 3 L0 6.9 L2.4 3 L0 4.2 Z" fill={GREEN.leafDark} />
-    </>
-  )
-}
-
-function MargaridaHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-        <radialGradient id={`${gid}-disk`} cx="0.42" cy="0.38" r="0.8">
-          <stop offset="0" stopColor="#ffd54a" />
-          <stop offset="1" stopColor="#d99a06" />
-        </radialGradient>
-      </defs>
-      {Array.from({ length: 12 }, (_, i) => (
-        <ellipse
-          key={i}
-          cx={0}
-          cy={-3.9}
-          rx={1.15}
-          ry={4}
-          transform={`rotate(${i * 30})`}
-          fill={`url(#${gid})`}
-          stroke="#e8b8c4"
-          strokeWidth={0.22}
-        />
-      ))}
-      <circle r={2.4} fill={`url(#${gid}-disk)`} stroke="#b87e04" strokeWidth={0.28} />
-      {Array.from({ length: 6 }, (_, i) => {
-        const a = (i / 6) * Math.PI * 2
-        return (
-          <circle
-            key={i}
-            cx={fmt(1.2 * Math.cos(a))}
-            cy={fmt(1.2 * Math.sin(a))}
-            r={0.3}
-            fill="#b87e04"
-            opacity={0.6}
-          />
-        )
-      })}
-    </>
-  )
-}
-
-function CravoHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-      </defs>
-      <path
-        d={wavyCircle(6.3, 0.85, 9)}
-        fill={`url(#${gid})`}
-        stroke={ramp.o}
-        strokeWidth={0.35}
-      />
-      <path d={wavyCircle(4.5, 0.7, 8, 1.2)} fill={ramp.m} stroke={ramp.d} strokeWidth={0.28} />
-      <path d={wavyCircle(2.9, 0.55, 7, 2.4)} fill={ramp.l} stroke={ramp.m} strokeWidth={0.26} />
-      {[0.5, 2.2, 3.9].map((a, i) => (
-        <path
-          key={i}
-          d={`M${fmt(1.4 * Math.cos(a))} ${fmt(1.4 * Math.sin(a))} Q${fmt(3.2 * Math.cos(a + 0.5))} ${fmt(3.2 * Math.sin(a + 0.5))} ${fmt(4.6 * Math.cos(a + 0.9))} ${fmt(4.6 * Math.sin(a + 0.9))}`}
-          fill="none"
-          stroke={ramp.h}
-          strokeWidth={0.4}
-          strokeLinecap="round"
-          opacity={0.7}
-        />
-      ))}
-      <path
-        d="M-3.4 4.8 C-1.6 6.9 1.6 6.9 3.4 4.8 L2.1 7.2 L0 8 L-2.1 7.2 Z"
-        fill={GREEN.leafDark}
-      />
-    </>
-  )
-}
-
-function LavandaHead({ ramp, gid }: { ramp: ColorRamp; gid: string }) {
-  const buds: { x: number; y: number; s: number; c: string }[] = []
-  for (let i = 0; i < 5; i++) {
-    const y = 3.4 - i * 2.1
-    const s = 1 - i * 0.09
-    const side = i % 2 === 0 ? 1 : -1
-    buds.push({ x: side * 1.5, y, s, c: i % 2 === 0 ? ramp.m : ramp.l })
-    buds.push({ x: -side * 1.1, y: y - 1, s: s * 0.9, c: ramp.m })
-  }
-  return (
-    <>
-      <defs>
-        <PetalGradient id={gid} ramp={ramp} />
-      </defs>
-      <path d="M0 4.8 L0 7.6" stroke={GREEN.stem} strokeWidth={0.9} strokeLinecap="round" />
-      {buds.map((b, i) => (
-        <ellipse
-          key={i}
-          cx={fmt(b.x)}
-          cy={fmt(b.y)}
-          rx={fmt(1.35 * b.s)}
-          ry={fmt(1.9 * b.s)}
-          fill={b.c}
-          stroke={ramp.d}
-          strokeWidth={0.22}
-        />
-      ))}
-      <ellipse cx={0} cy={-6.8} rx={1.15} ry={2} fill={ramp.l} stroke={ramp.d} strokeWidth={0.22} />
-      <ellipse cx={0} cy={-8.2} rx={0.7} ry={1.2} fill={ramp.h} />
-    </>
-  )
-}
 
 const HEAD_RENDERERS: Record<
   BouquetSpecies,
-  (props: { ramp: ColorRamp; gid: string }) => React.ReactNode
+  (props: FlowerHeadProps) => React.ReactNode
 > = {
   rosa: RosaHead,
   girassol: GirassolHead,
@@ -350,16 +112,11 @@ function FlowerHead({
   const Head = HEAD_RENDERERS[f.f.species]
   return (
     <g transform={`translate(${f.hx} ${f.hy})`} data-flower-head="">
-      <motion.g
-        initial={bloom ? { scale: 0, rotate: f.tilt * 2.2, opacity: 0 } : false}
-        animate={bloom ? { scale: 1, rotate: f.tilt, opacity: 1 } : undefined}
-        transition={bloom ? { ...BLOOM_SPRING, delay: headDelay(f.order) } : undefined}
-        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      <g
+        transform={`rotate(${f.tilt}) scale(${f.scale}) scale(${f.flipX ? -1 : 1} 1)`}
       >
-        <g transform={`scale(${f.scale}) scale(${f.flipX ? -1 : 1} 1)`}>
-          <Head ramp={ramp} gid={gid} />
-        </g>
-      </motion.g>
+        <Head ramp={ramp} gid={gid} bloom={bloom} delay={headDelay(f.order)} />
+      </g>
     </g>
   )
 }

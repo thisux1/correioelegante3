@@ -14,6 +14,12 @@
 
 import type { BouquetSpecies, BouquetWrap } from '@/editor/types'
 import { rampFromHex } from './color'
+import * as pxRosa from './pixel/rosa'
+import * as pxGirassol from './pixel/girassol'
+import * as pxTulipa from './pixel/tulipa'
+import * as pxMargarida from './pixel/margarida'
+import * as pxCravo from './pixel/cravo'
+import * as pxLavanda from './pixel/lavanda'
 
 export const SPECIES_LABELS: Record<BouquetSpecies, string> = {
   rosa: 'Rosa',
@@ -38,130 +44,28 @@ export interface SpeciesDef {
   fixed: Record<string, string>
 }
 
-const CALYX = { g: '#3e8a4e', G: '#2c5e38' } as const
-
 export const SPECIES: Record<BouquetSpecies, SpeciesDef> = {
-  /* Face-on rose — spiral of dark cells curling off-center. */
-  rosa: {
-    petal: '#e11d48',
-    fixed: { ...CALYX },
-    sprite: [
-      '...oooooo...',
-      '.oollllmddo.',
-      '.ollllmmmddo',
-      '.olmlddmmddo',
-      'ollmldoodmdo',
-      'olmlldomdddo',
-      'omlmdddomddo',
-      'ommmdddommdo',
-      '.ommmdddmmdo',
-      '..ommmmmmdo.',
-      '...oooooo...',
-      '....gGGg....',
-      '.....gg.....',
-    ],
-  },
+  /* Face-on rose — octagonal bloom, G-curl spiral winding into a dark eye. */
+  rosa: { petal: pxRosa.PETAL, fixed: pxRosa.FIXED, sprite: pxRosa.SPRITE },
 
-  /* Sunflower — pointed petal ring around a big dithered seed disk. */
-  girassol: {
-    petal: '#f6a90c',
-    fixed: { c: '#5d3a1a', e: '#7d4e24', k: '#3a2410', ...CALYX },
-    sprite: [
-      '....m..m..m....',
-      '..lm.m.m.m.ml..',
-      '..lmmmmmmmmml..',
-      '.lmmcccccccmml.',
-      '.lmccecececmml.',
-      'lmmcececececmml',
-      'lmccececececmml',
-      'lmmcecekcecmml.',
-      '.lmccecececmml.',
-      '.lmmcececcemml.',
-      '..lmmcccccmml..',
-      '..lm.m.m.m.ml..',
-      '....m..m..m....',
-    ],
-  },
+  /* Sunflower — fat petal ring around a dominant two-tone seed disk. */
+  girassol: { petal: pxGirassol.PETAL, fixed: pxGirassol.FIXED, sprite: pxGirassol.SPRITE },
 
-  /* Tulip — three lobe tips over a U-shaped cup, calyx at base. */
-  tulipa: {
-    petal: '#f43f5e',
-    fixed: { ...CALYX },
-    sprite: [
-      'l...m...d',
-      'll..m..dd',
-      'lmo.m.omd',
-      'lmmmmmmmd',
-      'lmmmmmmdd',
-      'olmmmmddo',
-      '.lmmmmmd.',
-      '.lmmmmdd.',
-      '..mmmmd..',
-      '..mmmmd..',
-      '...mmd...',
-      '...gGg...',
-      '....g....',
-    ],
-  },
+  /* Tulip — three-point crown over a broad U-cup, calyx at base. */
+  tulipa: { petal: pxTulipa.PETAL, fixed: pxTulipa.FIXED, sprite: pxTulipa.SPRITE },
 
-  /* Daisy — thin radial white petals, small yellow heart. */
+  /* Daisy — fully outlined fat petals around a seeded yellow heart. */
   margarida: {
-    petal: '#fdf8ee',
-    fixed: { y: '#f2b705', c: '#d99a06', e: '#ffd54a', ...CALYX },
-    sprite: [
-      '....h.h....',
-      '.h..h.h..h.',
-      '..lh.h.hl..',
-      '..llhlhll..',
-      'h.lllyell.h',
-      'hhlyyeyylhh',
-      'h.lllyell.h',
-      '..llhlhll..',
-      '..lh.h.hl..',
-      '.h..h.h..h.',
-      '....h.h....',
-    ],
+    petal: pxMargarida.PETAL,
+    fixed: pxMargarida.FIXED,
+    sprite: pxMargarida.SPRITE,
   },
 
-  /* Carnation — ruffled ball with zigzag crown and calyx. */
-  cravo: {
-    petal: '#ec4899',
-    fixed: { ...CALYX },
-    sprite: [
-      '.m.m.m.m.m.',
-      'momomomomom',
-      'lmmmmmmddmo',
-      'lmmmmdmmddo',
-      'lmddmmddmdo',
-      'lmdmmmdddmo',
-      '.mmmmmdddmo',
-      '.mmmmdddoo.',
-      '..mmmddoo..',
-      '...gGGg....',
-      '....gg.....',
-    ],
-  },
+  /* Carnation — frilled fan with zigzag crown, tapering into a calyx cup. */
+  cravo: { petal: pxCravo.PETAL, fixed: pxCravo.FIXED, sprite: pxCravo.SPRITE },
 
-  /* Lavender — staggered bud spike, tapering to a tip. */
-  lavanda: {
-    petal: '#9d6bd8',
-    fixed: {},
-    sprite: [
-      '..h..',
-      '.lml.',
-      '.mmd.',
-      'lmlml',
-      'mmmdd',
-      'lmldm',
-      'mmmdd',
-      '.lml.',
-      'lmldm',
-      'mmmdd',
-      '.mmd.',
-      '.lml.',
-      '..m..',
-    ],
-  },
+  /* Lavender — dense bud cone tapering to a pointed tip over a thin stem. */
+  lavanda: { petal: pxLavanda.PETAL, fixed: pxLavanda.FIXED, sprite: pxLavanda.SPRITE },
 }
 
 /** Full char→color map for a flower, honoring the `color` override. */

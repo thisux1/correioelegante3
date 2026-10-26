@@ -2,7 +2,8 @@ import React, { act } from 'react'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import ReactDOM from 'react-dom/client'
 import { BouquetBlock } from './BouquetBlock'
-import type { Block, BlockComponentProps, BouquetBlockProps } from '@/editor/types'
+import { SPECIES, flowerPalette } from './bouquet/sprites'
+import type { Block, BlockComponentProps, BouquetBlockProps, BouquetSpecies } from '@/editor/types'
 
 function makeBlock(props: Partial<BouquetBlockProps> = {}): Block {
   return {
@@ -426,9 +427,50 @@ describe('BouquetBlock — variante ilustrada (svg)', () => {
       // Em edição a arte já nasce no estado final (sem bloom).
       const editHead = container2.querySelector('[data-flower-head] > g')
       expect(editHead).not.toBeNull()
-      expect(editHead?.getAttribute('style')).not.toContain('scale(0')
+      // Nenhum wrapper motion interno nasce com escala zero (bloom off).
+      const hidden = [...(editHead?.querySelectorAll('[style]') ?? [])].filter((el) =>
+        /scale\(0\)|scale[XY]\(0\)|scale:\s*0/.test(el.getAttribute('style') ?? ''),
+      )
+      expect(hidden.length).toBe(0)
     } finally {
       document.body.removeChild(container2)
+    }
+  })
+})
+
+describe('Sprites pixel — contrato', () => {
+  const RAMP = new Set(['o', 'd', 'm', 'l', 'h'])
+  const TRANSPARENT = new Set(['.', ' '])
+  const species = Object.keys(SPECIES) as BouquetSpecies[]
+
+  it('toda célula do sprite mapeia para uma cor (ramp ou fixed)', () => {
+    for (const sp of species) {
+      const def = SPECIES[sp]
+      const palette = flowerPalette(sp)
+      for (const row of def.sprite) {
+        for (const ch of row) {
+          if (TRANSPARENT.has(ch) || RAMP.has(ch)) continue
+          expect(def.fixed[ch], `${sp}: char '${ch}' sem cor em FIXED`).toBeDefined()
+          expect(palette[ch], `${sp}: char '${ch}' sem cor na paleta`).toBeDefined()
+        }
+      }
+    }
+  })
+
+  it('sprites cabem no enquadramento da cena (<= 17x17)', () => {
+    for (const sp of species) {
+      const def = SPECIES[sp]
+      const w = Math.max(...def.sprite.map((r) => r.length))
+      expect(w, `${sp} largura`).toBeLessThanOrEqual(17)
+      expect(def.sprite.length, `${sp} altura`).toBeLessThanOrEqual(17)
+    }
+  })
+
+  it('a última linha tem cálice para ancorar o caule', () => {
+    for (const sp of species) {
+      const rows = SPECIES[sp].sprite.filter((r) => r.trim() !== '')
+      const last = rows[rows.length - 1]
+      expect(last, `${sp} sem cálice na última linha`).toMatch(/[gG]/)
     }
   })
 })
