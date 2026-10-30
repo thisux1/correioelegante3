@@ -189,7 +189,9 @@ All endpoints require authentication + admin (`requireAdmin`). Responses are agg
 The editor represents interactive pages as an ordered collection of serialized blocks:
 
 ```typescript
-type BlockType = 'text' | 'media' | 'music' | 'gallery' | 'timer' | 'canvas';
+type BlockType =
+  | 'text' | 'image' | 'timer' | 'gallery' | 'music' | 'video'
+  | 'envelope' | 'scratch' | 'timeline' | 'quiz' | 'polaroid' | 'bouquet';
 
 interface BaseBlock {
   id: string;

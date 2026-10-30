@@ -74,6 +74,20 @@ function toOptionalObjectId(value: unknown): string | undefined {
   return normalized;
 }
 
+const CSS_COLOR_PATTERN = /^(#[0-9a-fA-F]{3,8}|(rgb|hsl)a?\([^)]{1,60}\))$/;
+
+function optionalShortText(value: unknown, max = 80): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const sanitized = sanitizeText(value).slice(0, max);
+  return sanitized || undefined;
+}
+
+function optionalCssColor(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim().slice(0, 80);
+  return CSS_COLOR_PATTERN.test(trimmed) ? trimmed : undefined;
+}
+
 function tryNormalizeGalleryUrl(raw: unknown): string | null {
   if (typeof raw !== 'string') {
     return null;
@@ -297,6 +311,35 @@ function sanitizePropsByType(type: SupportedBlockType, props: UnknownRecord): Un
       return {
         assetId,
         src,
+      };
+    }
+    case 'bouquet': {
+      const validSpecies = new Set(['rosa', 'girassol', 'tulipa', 'margarida', 'cravo', 'lavanda']);
+      const flowers = (Array.isArray(props.flowers) ? props.flowers : [])
+        .reduce<Array<{ species: string; color?: string }>>((accumulator, item) => {
+          if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+            return accumulator;
+          }
+          const record = item as UnknownRecord;
+          const species = typeof record.species === 'string' ? record.species : '';
+          if (!validSpecies.has(species)) {
+            return accumulator;
+          }
+          const color = optionalCssColor(record.color);
+          accumulator.push(color ? { species, color } : { species });
+          return accumulator;
+        }, [])
+        .slice(0, 24);
+      return {
+        seed:
+          typeof props.seed === 'number' && Number.isFinite(props.seed)
+            ? Math.trunc(props.seed)
+            : 1,
+        flowers,
+        wrap: props.wrap === 'juta' || props.wrap === 'celofane' ? props.wrap : 'papel',
+        ribbonColor: optionalCssColor(props.ribbonColor),
+        message: optionalShortText(props.message, 400),
+        style: props.style === 'svg' ? 'svg' : 'pixel',
       };
     }
     default:

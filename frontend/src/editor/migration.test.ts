@@ -358,5 +358,54 @@ describe('migratePage', () => {
       expect(sigBlock.props.fontFamily).toBe('"Dancing Script", cursive')
     }
   })
+
+  it('normaliza bouquet (seed, especies validas, wrap e estilo)', () => {
+    const migrated = migratePage({
+      blocks: [
+        {
+          id: 'b1',
+          type: 'bouquet',
+          props: {
+            seed: 7.9,
+            flowers: [{ species: 'rosa' }, { species: 'fake' }],
+            wrap: 'celofane',
+            style: 'svg',
+          },
+          meta: {},
+        },
+      ],
+    })
+
+    const bq = migrated.blocks[0]
+    expect(bq.type).toBe('bouquet')
+    if (bq.type === 'bouquet') {
+      expect(bq.props.seed).toBe(7)
+      expect(bq.props.flowers).toEqual([{ species: 'rosa' }])
+      expect(bq.props.wrap).toBe('celofane')
+      expect(bq.props.style).toBe('svg')
+    }
+  })
+
+  it('bouquet com props invalidas cai nos defaults', () => {
+    const migrated = migratePage({
+      blocks: [
+        {
+          id: 'b2',
+          type: 'bouquet',
+          props: { seed: 'x', flowers: 'nao-lista', wrap: 'papel-alum', style: '3d' },
+          meta: {},
+        },
+      ],
+    })
+
+    const bq = migrated.blocks[0]
+    expect(bq.type).toBe('bouquet')
+    if (bq.type === 'bouquet') {
+      expect(bq.props.seed).toBe(1)
+      expect(bq.props.flowers).toEqual([])
+      expect(bq.props.wrap).toBe('papel')
+      expect(bq.props.style).toBe('pixel')
+    }
+  })
 })
 

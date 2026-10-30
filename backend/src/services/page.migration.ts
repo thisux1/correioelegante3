@@ -276,6 +276,32 @@ function sanitizePropsByType(type: SupportedBlockType, props: UnknownRecord): Un
         assetId: asOptionalText(props.assetId),
         src: asText(props.src),
       };
+    case 'bouquet': {
+      const validSpecies = new Set(['rosa', 'girassol', 'tulipa', 'margarida', 'cravo', 'lavanda']);
+      const flowers = (Array.isArray(props.flowers) ? props.flowers : [])
+        .reduce<Array<{ species: string; color?: string }>>((accumulator, item) => {
+          const record = asRecord(item);
+          const species = asText(record.species);
+          if (!validSpecies.has(species)) {
+            return accumulator;
+          }
+          const color = asOptionalText(record.color);
+          accumulator.push(color ? { species, color } : { species });
+          return accumulator;
+        }, [])
+        .slice(0, 24);
+      return {
+        seed:
+          typeof props.seed === 'number' && Number.isFinite(props.seed)
+            ? Math.trunc(props.seed)
+            : 1,
+        flowers,
+        wrap: props.wrap === 'juta' || props.wrap === 'celofane' ? props.wrap : 'papel',
+        ribbonColor: asOptionalText(props.ribbonColor),
+        message: asOptionalText(props.message),
+        style: props.style === 'svg' ? 'svg' : 'pixel',
+      };
+    }
     default:
       return { ...props };
   }

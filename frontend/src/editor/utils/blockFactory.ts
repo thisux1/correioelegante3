@@ -23,6 +23,7 @@ export function createBlock(type: 'scratch'): Extract<Block, { type: 'scratch' }
 export function createBlock(type: 'timeline'): Extract<Block, { type: 'timeline' }>
 export function createBlock(type: 'quiz'): Extract<Block, { type: 'quiz' }>
 export function createBlock(type: 'polaroid'): Extract<Block, { type: 'polaroid' }>
+export function createBlock(type: 'bouquet'): Extract<Block, { type: 'bouquet' }>
 export function createBlock(type: BlockType): Block
 export function createBlock(type: BlockType): Block {
   const now = Date.now()
@@ -231,6 +232,30 @@ export function createBlock(type: BlockType): Block {
               rotation: 2.5,
             },
           ],
+        },
+        meta: {
+          createdAt: now,
+          updatedAt: now,
+        },
+      }
+    case 'bouquet':
+      return {
+        id: generateBlockId(),
+        type: 'bouquet',
+        version: BLOCK_VERSION,
+        props: {
+          seed: Math.floor(Math.random() * 1_000_000) + 1,
+          flowers: [
+            { species: 'rosa' },
+            { species: 'rosa' },
+            { species: 'rosa' },
+            { species: 'margarida' },
+            { species: 'tulipa' },
+          ],
+          wrap: 'papel',
+          ribbonColor: '#e11d48',
+          message: 'Flores que não murcham nunca.',
+          style: 'svg',
         },
         meta: {
           createdAt: now,

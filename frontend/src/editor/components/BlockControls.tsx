@@ -32,6 +32,7 @@ const blockTypeLabels: Record<BlockType, string> = {
   timeline: 'Linha do Tempo',
   quiz: 'Pergunta',
   polaroid: 'Polaroid',
+  bouquet: 'Buquê',
 }
 
 function BlockControlsComponent({

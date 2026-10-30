@@ -20,6 +20,7 @@ import {
   Milestone,
   HelpCircle,
   Camera,
+  Flower2,
   Sun,
   Moon,
   Heart,
@@ -58,6 +59,7 @@ const addBlockOptions: AddBlockOption[] = [
   { type: 'gallery', label: 'Galeria', icon: Images },
   { type: 'music', label: 'Música', icon: Music2 },
   { type: 'video', label: 'Vídeo', icon: Video },
+  { type: 'bouquet', label: 'Buquê', icon: Flower2 },
 ]
 
 interface ToolbarControlsProps {

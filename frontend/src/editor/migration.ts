@@ -1,8 +1,12 @@
 import {
   BLOCK_VERSION,
+  BOUQUET_SPECIES_VALUES,
   PAGE_VERSION,
   type Block,
   type BlockType,
+  type BouquetArtStyle,
+  type BouquetFlower,
+  type BouquetWrap,
   type PageContent,
   type TextBlockAlign,
   type TextBlockCategory,
@@ -76,6 +80,36 @@ function asTimestamp(value: unknown, fallback: number): number {
   return fallback
 }
 
+function asBouquetFlowers(value: unknown): BouquetFlower[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  return value.reduce<BouquetFlower[]>((accumulator, item) => {
+    const record = asRecord(item)
+    const species = asText(record.species)
+    if (!BOUQUET_SPECIES_VALUES.includes(species as BouquetFlower['species'])) {
+      return accumulator
+    }
+
+    const color = asOptionalText(record.color)
+    accumulator.push({
+      species: species as BouquetFlower['species'],
+      ...(color ? { color } : {}),
+    })
+
+    return accumulator
+  }, []).slice(0, 24)
+}
+
+function asBouquetWrap(value: unknown): BouquetWrap {
+  return value === 'juta' || value === 'celofane' ? value : 'papel'
+}
+
+function asBouquetArtStyle(value: unknown): BouquetArtStyle {
+  return value === 'svg' ? 'svg' : 'pixel'
+}
+
 function asBlockType(value: unknown): BlockType {
   const supported: BlockType[] = [
     'text',
@@ -89,6 +123,7 @@ function asBlockType(value: unknown): BlockType {
     'timeline',
     'quiz',
     'polaroid',
+    'bouquet',
   ]
   if (typeof value === 'string' && supported.includes(value as BlockType)) {
     return value as BlockType
@@ -423,6 +458,22 @@ function migrateBlock(input: unknown, index: number): Block {
         type: 'polaroid',
         props: {
           photos: asPolaroidPhotos(props.photos),
+        },
+      }
+    case 'bouquet':
+      return {
+        ...base,
+        type: 'bouquet',
+        props: {
+          seed:
+            typeof props.seed === 'number' && Number.isFinite(props.seed)
+              ? Math.trunc(props.seed)
+              : 1,
+          flowers: asBouquetFlowers(props.flowers),
+          wrap: asBouquetWrap(props.wrap),
+          ribbonColor: asOptionalText(props.ribbonColor),
+          message: asOptionalText(props.message),
+          style: asBouquetArtStyle(props.style),
         },
       }
     default:

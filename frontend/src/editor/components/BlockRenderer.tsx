@@ -45,6 +45,11 @@ const PolaroidBlock = lazy(async () => {
   return { default: module.PolaroidBlock }
 })
 
+const BouquetBlock = lazy(async () => {
+  const module = await import('@/editor/blocks/BouquetBlock')
+  return { default: module.BouquetBlock }
+})
+
 interface BlockRendererProps {
   block: Block
   mode: EditorMode
@@ -63,6 +68,7 @@ const blockMap: BlockMap = {
   timeline: TimelineBlock,
   quiz: QuizBlock,
   polaroid: PolaroidBlock,
+  bouquet: BouquetBlock,
 }
 
 function renderFallback(block: Block) {

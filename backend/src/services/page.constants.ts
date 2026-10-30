@@ -16,6 +16,7 @@ export const BLOCK_TYPE_VALUES = [
   'timeline',
   'quiz',
   'polaroid',
+  'bouquet',
 ] as const;
 
 export type SupportedBlockType = (typeof BLOCK_TYPE_VALUES)[number];

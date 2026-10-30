@@ -18,6 +18,7 @@ export type BlockType =
   | 'timeline'
   | 'quiz'
   | 'polaroid'
+  | 'bouquet'
 export type EditorMode = 'edit' | 'preview'
 
 export interface BlockMeta {
@@ -146,6 +147,47 @@ export interface PolaroidBlockProps {
   photos: PolaroidPhoto[]
 }
 
+export type BouquetSpecies =
+  | 'rosa'
+  | 'girassol'
+  | 'tulipa'
+  | 'margarida'
+  | 'cravo'
+  | 'lavanda'
+
+export const BOUQUET_SPECIES_VALUES: readonly BouquetSpecies[] = [
+  'rosa',
+  'girassol',
+  'tulipa',
+  'margarida',
+  'cravo',
+  'lavanda',
+]
+
+export interface BouquetFlower {
+  species: BouquetSpecies
+  color?: string
+}
+
+export type BouquetWrap = 'papel' | 'juta' | 'celofane'
+
+export type BouquetArtStyle = 'pixel' | 'svg'
+
+export const BOUQUET_ART_STYLE_VALUES: readonly BouquetArtStyle[] = [
+  'pixel',
+  'svg',
+]
+
+export interface BouquetBlockProps {
+  seed: number
+  flowers: BouquetFlower[]
+  wrap?: BouquetWrap
+  ribbonColor?: string
+  message?: string
+  /** Render style — 'pixel' (default, legacy art) or 'svg' (vector, animated). */
+  style?: BouquetArtStyle
+}
+
 export interface BlockPropsByType {
   text: TextBlockProps
   image: ImageBlockProps
@@ -158,6 +200,7 @@ export interface BlockPropsByType {
   timeline: TimelineBlockProps
   quiz: QuizBlockProps
   polaroid: PolaroidBlockProps
+  bouquet: BouquetBlockProps
 }
 
 interface BlockBase<TType extends BlockType> {
