@@ -202,7 +202,7 @@ export function ResetPassword({ isLoading = false }: ResetPasswordProps = {}) {
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="p-1 text-text-muted hover:text-text focus:outline-hidden"
+                          className="p-1 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                           aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -248,7 +248,7 @@ export function ResetPassword({ isLoading = false }: ResetPasswordProps = {}) {
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="p-1 text-text-muted hover:text-text focus:outline-hidden"
+                          className="p-1 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                           aria-label={showConfirmPassword ? 'Ocultar senha' : 'Ver senha'}
                         >
                           {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

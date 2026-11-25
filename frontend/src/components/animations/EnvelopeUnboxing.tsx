@@ -24,6 +24,8 @@ type InteractiveStage =
 /**
  * Síntese de áudio leve e cristalina
  */
+let sharedAudioCtx: AudioContext | null = null
+
 function playChime(freq = 659.25) {
   try {
     const AudioContextClass =
@@ -31,9 +33,12 @@ function playChime(freq = 659.25) {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!AudioContextClass) return
 
-    const ctx = new AudioContextClass()
+    sharedAudioCtx ??= new AudioContextClass()
+    const ctx = sharedAudioCtx
     if (ctx.state === 'suspended') {
-      ctx.resume()
+      void ctx.resume()
+      // Sem gesto anterior o contexto permanece suspenso — silencia em vez de forçar autoplay
+      if (ctx.state === 'suspended') return
     }
 
     const now = ctx.currentTime
@@ -207,7 +212,7 @@ function EnvelopeUnboxingComponent({
         transition={{ duration: 0.4 }}
         className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden select-none pb-8 sm:pb-12"
         style={{
-          background: `radial-gradient(circle at center, ${primaryColor}22 0%, rgba(12, 8, 14, 0.96) 100%)`,
+          background: `radial-gradient(circle at center, ${primaryColor}2e 0%, rgba(255, 245, 247, 0.97) 100%)`,
         }}
       >
         {/* Botão de Pular */}
@@ -215,7 +220,7 @@ function EnvelopeUnboxingComponent({
           <button
             type="button"
             onClick={handleSkip}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/20 bg-black/40 text-xs font-semibold text-white/90 backdrop-blur-md shadow-lg transition-colors hover:bg-black/60 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-primary/20 bg-white/70 text-xs font-semibold text-[#881337] backdrop-blur-md shadow-lg transition-colors hover:bg-white/90 cursor-pointer"
           >
             <span>Pular</span>
             <ArrowRight size={13} />
@@ -241,16 +246,16 @@ function EnvelopeUnboxingComponent({
         >
           <div className="flex items-center justify-center gap-2 opacity-95">
             <Heart className="w-4 h-4 text-primary fill-primary" />
-            <span className="font-display tracking-widest text-xs uppercase font-bold text-white">
+            <span className="font-display tracking-widest text-xs uppercase font-bold text-primary/80">
               Correio Elegante
             </span>
             <Heart className="w-4 h-4 text-primary fill-primary" />
           </div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-white drop-shadow-md">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#4c0519] drop-shadow-sm">
             {recipientName ? `Uma carta para ${recipientName}` : 'Você recebeu uma carta'}
           </h2>
           {title ? (
-            <p className="text-xs text-white/80 font-serif italic">{title}</p>
+            <p className="text-xs text-[#701a35]/80 font-serif italic">{title}</p>
           ) : null}
         </motion.div>
 
@@ -321,7 +326,7 @@ function EnvelopeUnboxingComponent({
               initial={{ scale: 0.8, opacity: 0.7 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full h-full rounded-2xl shadow-2xl border border-white/20 overflow-visible"
+              className="relative w-full h-full rounded-2xl shadow-2xl border border-primary/15 overflow-visible"
               style={{
                 backgroundColor: primaryColor,
                 boxShadow: `0 25px 50px -12px ${primaryColor}66, 0 10px 20px rgba(0,0,0,0.5)`,
@@ -393,7 +398,7 @@ function EnvelopeUnboxingComponent({
 
                 <div className="text-right pr-2">
                   <p className="font-cursive text-sm text-primary font-bold">
-                    {senderName ? `Com amor, ${senderName}` : 'Com todo amor ❤️'}
+                    {senderName ? `Com amor, ${senderName}` : 'Com todo amor'}
                   </p>
                 </div>
               </motion.div>
@@ -424,7 +429,7 @@ function EnvelopeUnboxingComponent({
                 onClick={handleOpenSeal}
               >
                 <svg
-                  className="w-full h-full text-white/15 drop-shadow-md"
+                  className="w-full h-full text-[#881337]/10 drop-shadow-md"
                   viewBox="0 0 100 50"
                   preserveAspectRatio="none"
                 >
@@ -558,7 +563,7 @@ function EnvelopeUnboxingComponent({
                   <span>Correio Elegante</span>
                 </div>
                 <p className="font-cursive text-xl sm:text-2xl text-primary font-bold">
-                  {senderName ? `Com amor, ${senderName}` : 'Com todo o meu amor ❤️'}
+                  {senderName ? `Com amor, ${senderName}` : 'Com todo o meu amor'}
                 </p>
               </motion.div>
             </motion.div>

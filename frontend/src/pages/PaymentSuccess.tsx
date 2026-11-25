@@ -15,6 +15,8 @@ export function PaymentSuccess({ isLoading }: PaymentSuccessProps = {}) {
   const location = useLocation()
   const { messageId, pageId } = useParams<{ messageId?: string; pageId?: string }>()
   const [confirmed, setConfirmed] = useState(false)
+  const [timedOut, setTimedOut] = useState(false)
+  const [retry, setRetry] = useState(0)
 
   const isPageFlow = location.pathname.includes('/payment/page')
   const resolvedPageId = pageId || (isPageFlow ? location.pathname.split('/payment/page/')[1]?.split('/')[0]?.split('?')[0] : undefined)
@@ -34,9 +36,10 @@ export function PaymentSuccess({ isLoading }: PaymentSuccessProps = {}) {
       ? `/c/${resolvedMessageId}`
       : '/profile'
 
-  // Aguarda o webhook confirmar o pagamento (pode haver delay do Stripe)
+  // Aguarda o webhook confirmar o pagamento (pode haver delay do PagBank)
   useEffect(() => {
     if (!target) return
+    setTimedOut(false)
 
     const check = async () => {
       try {
@@ -52,12 +55,15 @@ export function PaymentSuccess({ isLoading }: PaymentSuccessProps = {}) {
     let tries = 0
     const interval = setInterval(async () => {
       const done = await check()
-      if (done || tries++ > 10) clearInterval(interval)
+      if (done || tries++ > 10) {
+        clearInterval(interval)
+        if (!done) setTimedOut(true)
+      }
     }, 2000)
 
     check()
     return () => clearInterval(interval)
-  }, [target])
+  }, [target, retry])
 
   if (isLoading) {
     return <SuccessPageSkeleton />
@@ -89,6 +95,20 @@ export function PaymentSuccess({ isLoading }: PaymentSuccessProps = {}) {
                 <Link to="/create">
                   <Button variant="ghost" size="md" className="w-full">
                     Enviar outro correio
+                  </Button>
+                </Link>
+              </div>
+            ) : timedOut ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-text-muted -mt-4 mb-2">
+                  A confirmação do Pix ainda não chegou. Ela pode levar alguns instantes.
+                </p>
+                <Button size="md" className="w-full" onClick={() => setRetry((r) => r + 1)}>
+                  Verificar novamente
+                </Button>
+                <Link to={cardHref}>
+                  <Button variant="ghost" size="md" className="w-full">
+                    Ir para o cartão
                   </Button>
                 </Link>
               </div>

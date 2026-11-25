@@ -2,8 +2,6 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../middlewares/auth';
 import { AppError } from '../utils/AppError';
 import * as pagbankService from '../services/pagbank.service';
-import * as mercadopagoService from '../services/mercadopago.service';
-import * as stripeService from '../services/stripe.service';
 import * as subscriptionService from '../services/subscription.service';
 import { sendCriticalAlert } from '../services/alert.service';
 import { prisma } from '../utils/prisma';
@@ -56,33 +54,18 @@ async function getResourcePaymentStatus(params: {
       throw new AppError('Sem permissão', 403);
     }
 
-    if (message.paymentStatus !== 'paid' && message.paymentId) {
-      if (message.paymentProvider === 'pagbank') {
-        const syncedStatus = await pagbankService.syncPagBankPaymentStatus(
-          { resourceType: 'message', resourceId: params.resourceId },
-          message.paymentId,
-        );
-        if (syncedStatus === 'paid') {
-          return {
-            status: 'paid',
-            paymentId: message.paymentId,
-            paymentProvider: message.paymentProvider,
-            paymentMethod: message.paymentMethod,
-          };
-        }
-      } else if (message.paymentProvider === 'mercadopago') {
-        const syncedStatus = await mercadopagoService.syncMercadoPagoPaymentStatus(
-          { resourceType: 'message', resourceId: params.resourceId },
-          message.paymentId,
-        );
-        if (syncedStatus === 'paid') {
-          return {
-            status: 'paid',
-            paymentId: message.paymentId,
-            paymentProvider: message.paymentProvider,
-            paymentMethod: message.paymentMethod,
-          };
-        }
+    if (message.paymentStatus !== 'paid' && message.paymentId && message.paymentProvider === 'pagbank') {
+      const syncedStatus = await pagbankService.syncPagBankPaymentStatus(
+        { resourceType: 'message', resourceId: params.resourceId },
+        message.paymentId,
+      );
+      if (syncedStatus === 'paid') {
+        return {
+          status: 'paid',
+          paymentId: message.paymentId,
+          paymentProvider: message.paymentProvider,
+          paymentMethod: message.paymentMethod,
+        };
       }
     }
 
@@ -106,33 +89,18 @@ async function getResourcePaymentStatus(params: {
     throw new AppError('Sem permissao', 403);
   }
 
-  if (page.paymentStatus !== 'paid' && page.paymentId) {
-    if (page.paymentProvider === 'pagbank') {
-      const syncedStatus = await pagbankService.syncPagBankPaymentStatus(
-        { resourceType: 'page', resourceId: params.resourceId },
-        page.paymentId,
-      );
-      if (syncedStatus === 'paid') {
-        return {
-          status: 'paid',
-          paymentId: page.paymentId,
-          paymentProvider: page.paymentProvider,
-          paymentMethod: page.paymentMethod,
-        };
-      }
-    } else if (page.paymentProvider === 'mercadopago') {
-      const syncedStatus = await mercadopagoService.syncMercadoPagoPaymentStatus(
-        { resourceType: 'page', resourceId: params.resourceId },
-        page.paymentId,
-      );
-      if (syncedStatus === 'paid') {
-        return {
-          status: 'paid',
-          paymentId: page.paymentId,
-          paymentProvider: page.paymentProvider,
-          paymentMethod: page.paymentMethod,
-        };
-      }
+  if (page.paymentStatus !== 'paid' && page.paymentId && page.paymentProvider === 'pagbank') {
+    const syncedStatus = await pagbankService.syncPagBankPaymentStatus(
+      { resourceType: 'page', resourceId: params.resourceId },
+      page.paymentId,
+    );
+    if (syncedStatus === 'paid') {
+      return {
+        status: 'paid',
+        paymentId: page.paymentId,
+        paymentProvider: page.paymentProvider,
+        paymentMethod: page.paymentMethod,
+      };
     }
   }
 
@@ -146,7 +114,7 @@ async function getResourcePaymentStatus(params: {
 
 export async function createPayment(req: AuthRequest, res: Response): Promise<void> {
   const { paymentMethod, customer, cardData } = req.body as {
-    paymentMethod: 'pix' | 'credit_card' | 'pagbank_card' | 'mercadopago_checkout';
+    paymentMethod: 'pix' | 'pagbank_card';
     customer?: pagbankService.PagBankCustomer;
     cardData?: { encrypted: string; holderName: string; installments?: number };
   };
@@ -217,69 +185,8 @@ export async function createPayment(req: AuthRequest, res: Response): Promise<vo
     return;
   }
 
-  // ── Mercado Pago DESATIVADO (provedor fora de uso) ─────────────────────────
-  // if (paymentMethod === 'mercadopago_checkout') {
-  //   const result = await mercadopagoService.createMercadoPagoPreferenceForResource(target, req.userId!);
-  //   res.json(result);
-  //   return;
-  // }
-
-  if (paymentMethod === 'credit_card') {
-    const result = await stripeService.createCardPaymentForResource(target, req.userId!);
-    res.json(result);
-    return;
-  }
-
-  throw new AppError('Método de pagamento inválido. Use "pix", "credit_card" ou "pagbank_card".', 400);
+  throw new AppError('Método de pagamento inválido. Use "pix" ou "pagbank_card".', 400);
 }
-
-export async function stripeWebhookHandler(req: Request, res: Response): Promise<void> {
-
-  const sig = req.headers['stripe-signature'] as string;
-  if (!sig) {
-    throw new AppError('Header stripe-signature obrigatorio', 400);
-  }
-  const payload = (req as any).rawBody || req.body;
-  try {
-    const result = await stripeService.handleWebhook(payload, sig);
-    res.status(200).json(result);
-  } catch (err) {
-    await sendCriticalAlert({
-      context: 'stripe_webhook',
-      title: 'Falha ao processar webhook do Stripe',
-      detail: `statusCode=${(err as AppError)?.statusCode ?? 'desconhecido'}`,
-      error: err,
-    });
-    throw err;
-  }
-}
-
-// ── Mercado Pago DESATIVADO (provedor fora de uso) ───────────────────────────
-// Reativar: descomentar este handler, a rota em routes/payment.routes.ts e o
-// branch de checkout acima. A sincronização de status legado em
-// getResourcePaymentStatus permanece ativa para pagamentos antigos pendentes.
-// export async function mercadopagoWebhookHandler(req: Request, res: Response): Promise<void> {
-//   const body = (req.body || {}) as Record<string, unknown>;
-//   const rawDataId = (body?.data as Record<string, unknown> | undefined)?.id;
-//   const isSimulation = body?.id === '123456' || rawDataId === '123456' || body?.live_mode === false;
-//
-//   if (isSimulation) {
-//     res.status(200).json({ received: true, simulation: true });
-//     return;
-//   }
-//
-//   const signature = req.headers['x-signature'] as string;
-//   const requestId = req.headers['x-request-id'] as string;
-//   if (!signature || !requestId) {
-//     throw new AppError('Headers x-signature e x-request-id obrigatorios', 400);
-//   }
-//   const result = await mercadopagoService.handleWebhook(
-//     body,
-//     signature,
-//     requestId,
-//   );
-//   res.status(200).json(result);
-// }
 
 export async function getPaymentStatus(req: AuthRequest, res: Response): Promise<void> {
   const { messageId } = req.params as Record<string, string>;
@@ -447,30 +354,16 @@ export async function simulatePaymentApproval(req: AuthRequest, res: Response): 
 
 export async function createSubscriptionPayment(req: AuthRequest, res: Response): Promise<void> {
   const { paymentMethod, customer } = req.body as {
-    paymentMethod: 'pix' | 'credit_card' | 'pagbank_card' | 'mercadopago_checkout';
+    paymentMethod: 'pix';
     customer?: pagbankService.PagBankCustomer;
   };
 
-  if (paymentMethod === 'pix') {
-    const result = await pagbankService.createSubscriptionPagBankPixPayment(req.userId!, customer);
-    res.json(result);
-    return;
+  if (paymentMethod !== 'pix') {
+    throw new AppError('Método de pagamento inválido. Use "pix".', 400);
   }
 
-  // ── Mercado Pago DESATIVADO (provedor fora de uso) ─────────────────────────
-  // if (paymentMethod === 'mercadopago_checkout') {
-  //   const result = await subscriptionService.createSubscriptionMercadoPagoPreference(req.userId!);
-  //   res.json(result);
-  //   return;
-  // }
-
-  if (paymentMethod === 'credit_card') {
-    const result = await subscriptionService.createSubscriptionStripeSession(req.userId!);
-    res.json(result);
-    return;
-  }
-
-  throw new AppError('Método de pagamento inválido. Use "pix" ou "credit_card".', 400);
+  const result = await pagbankService.createSubscriptionPagBankPixPayment(req.userId!, customer);
+  res.json(result);
 }
 
 export async function pagbankWebhookHandler(req: Request, res: Response): Promise<void> {

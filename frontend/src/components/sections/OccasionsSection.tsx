@@ -25,7 +25,7 @@ const occasions = [
     title: 'Acompanhando Flores & Presentes',
     subtitle: 'O QR Code impresso no laço da fita',
     description:
-      'Imprima o QR Code em papel especial para anexar ao buquê de flores, à caixa de bombom ou à jóia de presente.',
+      'Imprima o QR Code em papel especial para anexar ao buquê de flores, à caixa de bombom ou à joia de presente.',
   },
   {
     icon: Compass,

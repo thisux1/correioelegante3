@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useParams, Link } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Copy, Check, ArrowLeft, Clock, AlertCircle, CreditCard, Smartphone, Zap, Loader2, ChevronDown, ArrowRight } from 'lucide-react'
+import { Copy, Check, ArrowLeft, Clock, AlertCircle, Smartphone, Zap, Loader2, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -19,7 +19,7 @@ import {
   type PaymentTarget,
 } from '@/services/paymentService'
 
-type Step = 'select' | 'pix' | 'card_redirect' | 'paid'
+type Step = 'select' | 'pix' | 'paid'
 
 export interface PaymentProps {
   isLoading?: boolean
@@ -117,29 +117,20 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
     setLoadingMethod(method)
 
     try {
-      if (method === 'pix') {
-        const clean = cleanCpf(cpf)
-        const customer = clean ? { tax_id: clean } : undefined
-        const response = await paymentService.createPix(target, turnstileToken || undefined, customer)
-        if (response.data.status === 'paid') {
-          setStep('paid')
-          return
-        }
-        if (response.data.pixQrCode) {
-          setPixData(response.data)
-          setStep('pix')
-        } else if (response.data.checkoutUrl) {
-          window.location.href = response.data.checkoutUrl
-        } else {
-          setError('Não foi possível gerar a chave Pix. Tente novamente.')
-        }
+      const clean = cleanCpf(cpf)
+      const customer = clean ? { tax_id: clean } : undefined
+      const response = await paymentService.createPix(target, turnstileToken || undefined, customer)
+      if (response.data.status === 'paid') {
+        setStep('paid')
+        return
+      }
+      if (response.data.pixQrCode) {
+        setPixData(response.data)
+        setStep('pix')
+      } else if (response.data.checkoutUrl) {
+        window.location.href = response.data.checkoutUrl
       } else {
-        const response = await paymentService.createCard(target, turnstileToken || undefined)
-        if (response.data.checkoutUrl) {
-          window.location.href = response.data.checkoutUrl
-        } else {
-          setError('Não foi possível iniciar o pagamento com cartão. Tente novamente.')
-        }
+        setError('Não foi possível gerar a chave Pix. Tente novamente.')
       }
     } catch (err: unknown) {
       turnstileRef.current?.reset()
@@ -290,7 +281,7 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
 
                   <div className="mb-8">
                     <h2 className="font-display text-2xl font-bold text-text mb-2">
-                      Como deseja pagar?
+                      Pague com Pix
                     </h2>
                     <p className="text-text-light text-sm">
                       Pagamento avulso: <span className="font-semibold text-text">R$ 4,99</span>
@@ -301,6 +292,7 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
 
               {error && (
                 <motion.div
+                  role="alert"
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm mb-6 flex items-start gap-2.5 text-left"
@@ -321,7 +313,7 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
               </div>
 
               <div className="flex flex-col gap-4 mb-6">
-                <div className="rounded-2xl border-2 border-emerald-200/80 bg-emerald-50/40 transition-all overflow-hidden">
+                <div className="rounded-2xl border-2 border-primary/25 bg-primary/5 transition-all overflow-hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -330,10 +322,10 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
                       setIsPixExpanded((prev) => !prev)
                     }}
                     disabled={isLoading}
-                    className="w-full flex items-center justify-between p-5 text-left transition-all hover:bg-emerald-100/50 disabled:opacity-60 disabled:cursor-not-allowed group"
+                    className="w-full flex items-center justify-between p-5 text-left transition-all hover:bg-primary/10 disabled:opacity-60 disabled:cursor-not-allowed group"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center flex-shrink-0 text-white shadow-sm shadow-emerald-500/20">
+                      <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center flex-shrink-0 text-white shadow-sm shadow-primary/25">
                         <Smartphone className="w-6 h-6" />
                       </div>
                       <div>
@@ -343,11 +335,11 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
                     </div>
                     <div className="flex items-center gap-2">
                       {loadingMethod === 'pix' ? (
-                        <Loader2 className="w-5 h-5 animate-spin shrink-0 text-emerald-600" />
+                        <Loader2 className="w-5 h-5 animate-spin shrink-0 text-primary" />
                       ) : (
                         <ChevronDown
                           className={`w-5 h-5 text-text-muted transition-transform duration-200 ${
-                            isPixExpanded ? 'rotate-180 text-emerald-600' : ''
+                            isPixExpanded ? 'rotate-180 text-primary' : ''
                           }`}
                         />
                       )}
@@ -361,7 +353,7 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="border-t border-emerald-200/60 bg-white/70 px-5 pt-4 pb-5"
+                        className="border-t border-primary/15 bg-white/70 px-5 pt-4 pb-5"
                       >
                         <div className="space-y-4 text-left">
                           <Input
@@ -384,7 +376,7 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
                             onClick={() => handleSelectMethod('pix')}
                             disabled={isLoading}
                             size="lg"
-                            className="w-full font-bold shadow-md shadow-emerald-500/20 bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
+                            className="w-full font-bold text-sm"
                           >
                             {loadingMethod === 'pix' ? (
                               <span className="flex items-center justify-center gap-2">
@@ -400,28 +392,6 @@ export function Payment({ isLoading: propIsLoading }: PaymentProps = {}) {
                     )}
                   </AnimatePresence>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectMethod('credit_card')}
-                  disabled={isLoading}
-                  className="flex items-center justify-between p-5 rounded-2xl border-2 border-transparent bg-blue-50 hover:border-blue-400 hover:bg-blue-100 transition-all text-left disabled:opacity-60 disabled:cursor-not-allowed group"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0 text-white shadow-sm shadow-blue-500/20">
-                      <CreditCard className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-text">Cartão de Crédito (Stripe)</p>
-                      <p className="text-sm text-text-light">Visa, Mastercard, Elo e outros</p>
-                    </div>
-                  </div>
-                  {loadingMethod === 'credit_card' ? (
-                    <Loader2 className="ml-auto w-5 h-5 animate-spin shrink-0 text-blue-600" />
-                  ) : (
-                    <ArrowRight className="w-5 h-5 text-text-muted transition-transform group-hover:translate-x-1" />
-                  )}
-                </button>
               </div>
 
 

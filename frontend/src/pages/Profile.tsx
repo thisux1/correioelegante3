@@ -142,12 +142,28 @@ export function Profile() {
       ? publicHref
       : `${window.location.origin}${publicHref}`
 
-    navigator.clipboard.writeText(fullUrl).then(() => {
-      setCopiedPageId(page.id)
-      setTimeout(() => {
-        setCopiedPageId(null)
-      }, 2500)
-    })
+    navigator.clipboard
+      .writeText(fullUrl)
+      .then(() => {
+        setCopiedPageId(page.id)
+        setTimeout(() => {
+          setCopiedPageId(null)
+        }, 2500)
+      })
+      .catch(() => {
+        const fallback = document.createElement('textarea')
+        fallback.value = fullUrl
+        fallback.style.position = 'fixed'
+        fallback.style.opacity = '0'
+        document.body.appendChild(fallback)
+        fallback.select()
+        document.execCommand('copy')
+        fallback.remove()
+        setCopiedPageId(page.id)
+        setTimeout(() => {
+          setCopiedPageId(null)
+        }, 2500)
+      })
   }
 
   const editorDraftPages = editorPages.filter((page) => page.status !== 'published')

@@ -336,6 +336,7 @@ export function Auth({ isLoading = false }: AuthProps = {}) {
 
               {error && (
                 <motion.div
+                  role="alert"
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="p-3 rounded-xl bg-rose-50/90 border border-rose-200/70 text-rose-700 text-xs sm:text-sm mb-5 flex items-start gap-2.5 shadow-xs"
@@ -445,7 +446,7 @@ export function Auth({ isLoading = false }: AuthProps = {}) {
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="p-1 text-text-muted hover:text-text focus:outline-hidden transition-colors"
+                            className="p-1 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
                             aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
                           >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -462,7 +463,7 @@ export function Auth({ isLoading = false }: AuthProps = {}) {
                             setError('')
                             setForgotSent(false)
                           }}
-                          className="text-xs text-text-light hover:text-primary transition-colors focus:outline-hidden"
+                          className="text-xs text-text-light hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         >
                           Esqueci minha senha
                         </button>
@@ -527,7 +528,7 @@ export function Auth({ isLoading = false }: AuthProps = {}) {
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="p-1 text-text-muted hover:text-text focus:outline-hidden transition-colors"
+                            className="p-1 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
                             aria-label={showPassword ? 'Ocultar senha' : 'Ver senha'}
                           >
                             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -585,7 +586,7 @@ export function Auth({ isLoading = false }: AuthProps = {}) {
                           <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="p-1 text-text-muted hover:text-text focus:outline-hidden transition-colors"
+                            className="p-1 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
                             aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Ver confirmação de senha'}
                           >
                             {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}

@@ -35,7 +35,7 @@ export function LegalPrivacy({ isLoading }: LegalPrivacyProps = {}) {
               <ul className="list-disc pl-5 mt-2 space-y-1">
                 <li><strong>Identificação:</strong> Endereço de e-mail para criação de conta, autenticação e suporte.</li>
                 <li><strong>Acesso:</strong> Endereço IP, tipo de navegador e registros de interação para fins de segurança e prevenção a fraudes.</li>
-                <li><strong>Pagamentos:</strong> Informações de transação processadas por parceiros especializados (ex: Stripe). Não armazenamos dados de cartão de crédito em nossos servidores.</li>
+                <li><strong>Pagamentos:</strong> Informações de transação processadas por parceiros especializados (ex: PagBank). Não armazenamos dados de cartão de crédito em nossos servidores.</li>
               </ul>
             </div>
 

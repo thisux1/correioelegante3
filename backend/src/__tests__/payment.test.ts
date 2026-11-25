@@ -14,19 +14,7 @@ vi.mock('../services/pagbank.service', () => ({
     handleWebhook: vi.fn(),
 }));
 
-vi.mock('../services/mercadopago.service', () => ({
-    createPixPaymentForResource: vi.fn(),
-    createMercadoPagoPreferenceForResource: vi.fn(),
-    handleWebhook: vi.fn(),
-}));
-
-vi.mock('../services/stripe.service', () => ({
-    createCardPaymentForResource: vi.fn(),
-    handleWebhook: vi.fn(),
-}));
-
 import * as pagbankService from '../services/pagbank.service';
-import * as stripeService from '../services/stripe.service';
 
 // IDs MongoDB válidos (24 chars hex)
 const USER_ID = '507f1f77bcf86cd799439000';
@@ -80,20 +68,27 @@ describe('POST /api/payments/create', () => {
         expect(res.body).toHaveProperty('paymentId', 'ORDE_123456789');
     });
 
-    it('200 — cria pagamento por cartão para mensagem pendente', async () => {
-        vi.mocked(stripeService.createCardPaymentForResource).mockResolvedValue({
-            sessionId: 'cs_test_123',
-            checkoutUrl: 'https://checkout.stripe.com/cs_test_123',
+    it('200 — cria pagamento por cartão PagBank para mensagem pendente', async () => {
+        vi.mocked(pagbankService.createCreditCardPaymentForResource).mockResolvedValue({
+            paymentMethod: 'credit_card',
+            paymentProvider: 'pagbank',
+            paymentId: 'ORDE_CARD_123',
+            status: 'pending',
+            message: 'Aguardando confirmação',
         });
 
         const token = makeToken(USER_ID);
         const res = await request(app)
             .post('/api/payments/create')
             .set('Authorization', `Bearer ${token}`)
-            .send({ messageId: MSG_ID, paymentMethod: 'credit_card' });
+            .send({
+                messageId: MSG_ID,
+                paymentMethod: 'pagbank_card',
+                cardData: { encrypted: 'enc_blob', holderName: 'QA Test' },
+            });
 
         expect(res.status).toBe(200);
-        expect(res.body).toHaveProperty('checkoutUrl');
+        expect(res.body).toHaveProperty('paymentId', 'ORDE_CARD_123');
     });
 
     it('200 — cria pagamento Pix para pagina (resourceType/resourceId) via PagBank', async () => {
@@ -149,7 +144,6 @@ describe('POST /api/payments/create', () => {
         expect(res.status).toBe(400);
         expect(res.body.error).toMatch(/messageId inválido/i);
         expect(pagbankService.createPixPaymentForResource).not.toHaveBeenCalled();
-        expect(stripeService.createCardPaymentForResource).not.toHaveBeenCalled();
     });
 
     it('404 — mensagem não encontrada', async () => {
@@ -225,7 +219,7 @@ describe('GET /api/payments/status/:messageId', () => {
             ...mockMessage,
             paymentStatus: 'paid',
             paymentId: '123456789',
-            paymentProvider: 'mercadopago',
+            paymentProvider: 'pagbank',
             paymentMethod: 'pix',
         });
 
@@ -282,9 +276,9 @@ describe('GET /api/payments/status/:resourceType/:resourceId', () => {
             visibility: 'public',
             publishedAt: null,
             paymentStatus: 'paid',
-            paymentId: 'pi_page_123',
-            paymentProvider: 'stripe',
-            paymentMethod: 'credit_card',
+            paymentId: 'ORDE_page_123',
+            paymentProvider: 'pagbank',
+            paymentMethod: 'pagbank_card',
             version: 1,
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -297,53 +291,23 @@ describe('GET /api/payments/status/:resourceType/:resourceId', () => {
 
         expect(res.status).toBe(200);
         expect(res.body.status).toBe('paid');
-        expect(res.body.paymentId).toBe('pi_page_123');
+        expect(res.body.paymentId).toBe('ORDE_page_123');
     });
 });
 
-// ── POST /api/payments/webhook/stripe ────────────────────────────────────────
-describe('POST /api/payments/webhook/stripe', () => {
-    it('200 — processa webhook com assinatura válida', async () => {
-        vi.mocked(stripeService.handleWebhook).mockResolvedValue({ received: true });
-
+// ── Webhooks de provedores removidos ─────────────────────────────────────────
+describe('webhooks de provedores removidos', () => {
+    it('404 — webhook/stripe não existe mais', async () => {
         const res = await request(app)
             .post('/api/payments/webhook/stripe')
             .set('stripe-signature', 'sig_test_valid')
             .set('Content-Type', 'application/json')
             .send(JSON.stringify({ type: 'checkout.session.completed' }));
 
-        expect(res.status).toBe(200);
-        expect(res.body).toHaveProperty('received', true);
+        expect(res.status).toBe(404);
     });
 
-    it('400 — assinatura inválida do webhook Stripe', async () => {
-        vi.mocked(stripeService.handleWebhook).mockRejectedValue(
-            new AppError('Assinatura do webhook inválida', 400)
-        );
-
-        const res = await request(app)
-            .post('/api/payments/webhook/stripe')
-            .set('stripe-signature', 'sig_invalid')
-            .set('Content-Type', 'application/json')
-            .send(JSON.stringify({ type: 'checkout.session.completed' }));
-
-        expect(res.status).toBe(400);
-    });
-
-    it('400 — sem header stripe-signature', async () => {
-        const res = await request(app)
-            .post('/api/payments/webhook/stripe')
-            .set('Content-Type', 'application/json')
-            .send(JSON.stringify({ type: 'checkout.session.completed' }));
-
-        expect(res.status).toBe(400);
-        expect(res.body.error).toMatch(/stripe-signature/i);
-    });
-});
-
-// ── POST /api/payments/webhook/mercadopago (DESATIVADO) ───────────────────────
-describe('POST /api/payments/webhook/mercadopago', () => {
-    it('404 — rota desativada (Mercado Pago fora de uso)', async () => {
+    it('404 — webhook/mercadopago não existe mais', async () => {
         const res = await request(app)
             .post('/api/payments/webhook/mercadopago')
             .set('x-signature', 'ts=12345,v1=hashvalid')

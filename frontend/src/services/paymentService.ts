@@ -1,6 +1,6 @@
 import api from './api'
 
-export type PaymentMethod = 'pix' | 'credit_card'
+export type PaymentMethod = 'pix'
 export type PaymentResourceType = 'message' | 'page'
 
 export interface PaymentTarget {
@@ -10,7 +10,7 @@ export interface PaymentTarget {
 
 export interface PixPaymentResponse {
   paymentMethod: 'pix'
-  paymentProvider?: 'pagbank' | 'mercadopago' | string
+  paymentProvider?: 'pagbank' | string
   paymentId: string
   status: string
   pixQrCode: string | null
@@ -22,18 +22,12 @@ export interface PixPaymentResponse {
   amount?: number
 }
 
-export interface CardPaymentResponse {
-  paymentMethod: 'credit_card'
-  sessionId: string
-  checkoutUrl: string | null
-}
-
-export type PaymentCreateResponse = PixPaymentResponse | CardPaymentResponse
+export type PaymentCreateResponse = PixPaymentResponse
 
 export interface PaymentStatusResponse {
   status: 'pending' | 'paid'
   paymentId: string | null
-  paymentProvider: 'pagbank' | 'stripe' | 'mercadopago' | null
+  paymentProvider: 'pagbank' | null
   paymentMethod: PaymentMethod | null
 }
 
@@ -89,39 +83,6 @@ export const paymentService = {
       : api.post<PixPaymentResponse>('/payments/create', payload)
   },
 
-  createCard(target: PaymentTarget, turnstileToken?: string) {
-    const payload = buildCreatePayload(target, 'credit_card', turnstileToken)
-    return turnstileToken
-      ? api.post<CardPaymentResponse>('/payments/create', payload, { headers: { 'cf-turnstile-response': turnstileToken } })
-      : api.post<CardPaymentResponse>('/payments/create', payload)
-  },
-
-  createMercadoPagoCheckout(target: PaymentTarget, turnstileToken?: string) {
-    const payload: Record<string, unknown> = {
-      paymentMethod: 'mercadopago_checkout',
-      resourceType: target.resourceType,
-      resourceId: target.resourceId,
-      messageId: target.resourceType === 'message' ? target.resourceId : undefined,
-    }
-    if (turnstileToken) {
-      payload.turnstileToken = turnstileToken
-    }
-
-    return turnstileToken
-      ? api.post<{
-          paymentId: string
-          status: string
-          checkoutUrl: string | null
-          preferenceId: string | null
-        }>('/payments/create', payload, { headers: { 'cf-turnstile-response': turnstileToken } })
-      : api.post<{
-          paymentId: string
-          status: string
-          checkoutUrl: string | null
-          preferenceId: string | null
-        }>('/payments/create', payload)
-  },
-
   getStatus(target: PaymentTarget) {
     return api.get<PaymentStatusResponse>(`/payments/status/${target.resourceType}/${target.resourceId}`)
   },
@@ -156,57 +117,6 @@ export const paymentService = {
           payload
         )
   },
-
-  createSubscriptionCard(turnstileToken?: string) {
-    const payload: Record<string, unknown> = {
-      paymentMethod: 'credit_card',
-      planId: 'monthly_unlimited',
-    }
-    if (turnstileToken) {
-      payload.turnstileToken = turnstileToken
-    }
-
-    return turnstileToken
-      ? api.post<{ sessionId: string; checkoutUrl: string | null; amount: number; planId: string }>(
-          '/payments/subscription/checkout',
-          payload,
-          { headers: { 'cf-turnstile-response': turnstileToken } }
-        )
-      : api.post<{ sessionId: string; checkoutUrl: string | null; amount: number; planId: string }>(
-          '/payments/subscription/checkout',
-          payload
-        )
-  },
-
-  createSubscriptionMercadoPagoCheckout(turnstileToken?: string) {
-    const payload: Record<string, unknown> = {
-      paymentMethod: 'mercadopago_checkout',
-      planId: 'monthly_unlimited',
-    }
-    if (turnstileToken) {
-      payload.turnstileToken = turnstileToken
-    }
-
-    return turnstileToken
-      ? api.post<{
-          paymentId: string
-          status: string
-          checkoutUrl: string | null
-          preferenceId: string | null
-          amount: number
-          planId: string
-        }>('/payments/subscription/checkout', payload, { headers: { 'cf-turnstile-response': turnstileToken } })
-      : api.post<{
-          paymentId: string
-          status: string
-          checkoutUrl: string | null
-          preferenceId: string | null
-          amount: number
-          planId: string
-        }>('/payments/subscription/checkout', payload)
-  },
-
-
 
   getSubscriptionStatus() {
     return api.get<SubscriptionStatusResponse>('/payments/subscription/status')

@@ -92,8 +92,8 @@ export function CompareExperienceSection() {
                 <div className="bg-[#fff8fa] rounded-2xl p-5 border-2 border-pink-200 shadow-inner mb-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-[#e11d48] text-white flex items-center justify-center text-[10px]">
-                        ♥
+                      <div className="w-6 h-6 rounded-full bg-[#e11d48] text-white flex items-center justify-center">
+                        <Heart size={12} className="fill-white" />
                       </div>
                       <span className="font-serif italic font-bold text-sm text-[#4c0519]">
                         "Nossa História em Cada Detalhe..."

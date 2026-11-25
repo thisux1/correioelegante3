@@ -235,6 +235,11 @@ export function AppRouter() {
       <RouteErrorBoundary>
         <Suspense fallback={<PageLoader />}>
           <Routes>
+            {/* Destinatário — experiência imersiva, sem chrome do site */}
+            <Route path="/p/:pageId" element={<PageCard />} />
+            <Route path="/c/:id" element={<Card />} />
+            <Route path="/card/:id" element={<Card />} />
+            <Route path="/card/page/:pageId" element={<PageCard />} />
             <Route element={<Layout />}>
               <Route path="/" element={<Home />} />
               <Route path="/planos" element={<Pricing />} />
@@ -248,10 +253,6 @@ export function AppRouter() {
               <Route path="/legal/terms" element={<LegalTerms />} />
               <Route path="/legal/privacy" element={<LegalPrivacy />} />
               <Route path="/legal/cookies" element={<LegalCookies />} />
-              <Route path="/p/:pageId" element={<PageCard />} />
-              <Route path="/c/:id" element={<Card />} />
-              <Route path="/card/:id" element={<Card />} />
-              <Route path="/card/page/:pageId" element={<PageCard />} />
               <Route path="/create" element={<ProtectedRoute><Create /></ProtectedRoute>} />
               <Route path="/editor" element={<EditorFeatureRoute><Editor /></EditorFeatureRoute>} />
               <Route path="/editor/:pageId" element={<EditorFeatureRoute><Editor /></EditorFeatureRoute>} />

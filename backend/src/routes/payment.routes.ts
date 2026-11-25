@@ -2,8 +2,6 @@ import { Router } from 'express';
 import express from 'express';
 import {
   createPayment,
-  stripeWebhookHandler,
-  // mercadopagoWebhookHandler, // Mercado Pago desativado (ver controller)
   pagbankWebhookHandler,
   getPaymentStatus,
   getPaymentStatusByResource,
@@ -22,12 +20,6 @@ const router = Router();
 
 // Webhook PagBank — recebe JSON de notificações de orders e charges
 router.post('/webhook/pagbank', express.json(), pagbankWebhookHandler);
-
-// Webhook Stripe — precisa do rawBody (Buffer) para validar assinatura
-router.post('/webhook/stripe', express.raw({ type: 'application/json' }), stripeWebhookHandler);
-
-// Webhook Mercado Pago — DESATIVADO: provedor fora de uso.
-// router.post('/webhook/mercadopago', express.json(), mercadopagoWebhookHandler);
 
 
 router.post('/create', authenticate, validateTurnstile, validate(createPaymentSchema), createPayment);

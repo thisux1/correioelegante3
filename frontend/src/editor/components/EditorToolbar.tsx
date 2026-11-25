@@ -1015,6 +1015,8 @@ export function EditorToolbar({
                   <motion.div
                     layoutId="toolbar-glass-surface"
                     layout="position"
+                    inert={!isVerticalDockOpen}
+                    aria-hidden={!isVerticalDockOpen}
                     transition={{ type: 'spring', stiffness: 170, damping: 26, mass: 1.1 }}
                     style={{
                       position: 'relative',

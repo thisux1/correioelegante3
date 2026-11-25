@@ -52,7 +52,7 @@ export function InteractiveEnvelopeDemo() {
                   >
                     <div className="relative mb-6">
                       {/* Envelope Fechado com perspectiva 3D */}
-                      <div className="w-72 sm:w-88 h-48 sm:h-56 rounded-2xl bg-gradient-to-br from-[#fff1f5] to-[#ffe4ec] border-2 border-pink-300/90 shadow-xl relative overflow-visible flex items-center justify-center">
+                      <div className="w-full max-w-72 sm:max-w-88 h-48 sm:h-56 rounded-2xl bg-gradient-to-br from-[#fff1f5] to-[#ffe4ec] border-2 border-pink-300/90 shadow-xl relative overflow-visible flex items-center justify-center">
                         
                         {/* Fundo do envelope */}
                         <div className="absolute inset-0 bg-[#fff5f8] rounded-2xl" />
@@ -152,8 +152,8 @@ export function InteractiveEnvelopeDemo() {
                           transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
                           className="relative h-14 w-14 shrink-0 rounded-full bg-[#701a35] p-1 shadow-md flex items-center justify-center border-2 border-pink-300"
                         >
-                          <div className="h-6 w-6 rounded-full bg-[#e11d48] flex items-center justify-center text-white text-[10px]">
-                            ♥
+                          <div className="h-6 w-6 rounded-full bg-[#e11d48] flex items-center justify-center text-white">
+                            <Heart size={12} className="fill-white" />
                           </div>
                         </motion.div>
 

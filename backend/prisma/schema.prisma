@@ -15,7 +15,7 @@ model User {
   subscriptionStatus   String          @default("none") // "none" | "active" | "canceled" | "expired"
   subscriptionPlan     String?         // "monthly_unlimited"
   subscriptionExpiresAt DateTime?
-  subscriptionProvider String?         // "mercadopago" | "stripe"
+  subscriptionProvider String?         // "pagbank"
   subscriptionId       String?
   subscriptions        Subscription[]
   messages              Message[]
@@ -42,7 +42,7 @@ model Subscription {
   planId            String    // "monthly_unlimited"
   status            String    // "active" | "pending" | "canceled" | "expired"
   amount            Float     // 15.00
-  provider          String    // "mercadopago" | "stripe"
+  provider          String    // "pagbank"
   providerPaymentId String?
   paymentMethod     String?   // "pix" | "credit_card"
   startsAt          DateTime  @default(now())
@@ -66,7 +66,7 @@ model Message {
   publishedAt   DateTime?
   paymentStatus   String   @default("pending")
   paymentId       String?
-  paymentProvider String?  // "stripe" | "mercadopago"
+  paymentProvider String?  // "pagbank"
   paymentMethod   String?  // "pix" | "credit_card" | "boleto"
   userId        String   @db.ObjectId
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)

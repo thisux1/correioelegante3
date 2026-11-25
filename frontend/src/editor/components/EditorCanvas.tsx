@@ -418,6 +418,7 @@ function CanvasBlockComponent({
             pointerEvents: isCollapsed ? 'none' : 'auto',
           }}
           aria-hidden={isCollapsed}
+          inert={isCollapsed}
         >
           <BlockRenderer block={block} mode="edit" onUpdate={updateBlock} />
         </motion.div>
@@ -438,6 +439,7 @@ function CanvasBlockComponent({
             pointerEvents: isCollapsed ? 'auto' : 'none',
           }}
           aria-hidden={!isCollapsed}
+          inert={!isCollapsed}
         >
           <CollapsedPreview block={block} onExpand={handleExpand} />
         </motion.div>

@@ -1,4 +1,3 @@
-import Stripe from 'stripe';
 import { prisma } from '../utils/prisma';
 import { AppError } from '../utils/AppError';
 
@@ -6,17 +5,6 @@ export const SUBSCRIPTION_PLAN_ID = 'monthly_unlimited';
 export const SUBSCRIPTION_PRICE = 15.00;
 export const SUBSCRIPTION_PRICE_CENTS = 1500;
 export const SUBSCRIPTION_DURATION_DAYS = 30;
-const PIX_EXPIRATION_MINUTES = Number(process.env.PIX_EXPIRATION_MINUTES) || 30;
-
-// Mercado Pago desativado — SDK removido das dependências (ver mercadopago.service.ts).
-
-function getStripe(): Stripe {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) {
-    throw new Error('STRIPE_SECRET_KEY não configurada');
-  }
-  return new Stripe(key);
-}
 
 export async function isUserSubscribed(userOrId: string | { subscriptionStatus?: string | null; subscriptionExpiresAt?: Date | null }): Promise<boolean> {
   if (typeof userOrId === 'string') {
@@ -82,7 +70,7 @@ export async function getUserSubscription(userId: string) {
 
 export async function activateUserSubscription(params: {
   userId: string;
-  provider: 'pagbank' | 'mercadopago' | 'stripe' | 'system';
+  provider: 'pagbank' | 'system';
   providerPaymentId?: string;
   paymentMethod?: string;
   durationDays?: number;
@@ -180,61 +168,5 @@ export async function activateUserSubscription(params: {
     isSubscribed: true,
     expiresAt,
     daysRemaining: Math.ceil((expiresAt.getTime() - now) / (1000 * 60 * 60 * 24)),
-  };
-}
-
-// Mercado Pago desativado — SDK removido das dependências (ver mercadopago.service.ts).
-export async function createSubscriptionPixPayment(_userId: string): Promise<never> {
-  throw new AppError('Mercado Pago não está mais disponível. Use Pix (PagBank) ou cartão (Stripe).', 410, 'PROVIDER_DISABLED');
-}
-
-// Mercado Pago desativado — SDK removido das dependências (ver mercadopago.service.ts).
-export async function createSubscriptionMercadoPagoPreference(_userId: string): Promise<never> {
-  throw new AppError('Mercado Pago não está mais disponível. Use Pix (PagBank) ou cartão (Stripe).', 410, 'PROVIDER_DISABLED');
-}
-
-export async function createSubscriptionStripeSession(userId: string) {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) {
-    throw new AppError('Usuário não encontrado', 404);
-  }
-
-  const stripe = getStripe();
-  const rawBaseUrl = (process.env.FRONTEND_URL || '').trim();
-  const baseUrl = (!rawBaseUrl || rawBaseUrl.includes('correioelegantevercel.app'))
-    ? (process.env.NODE_ENV === 'production' ? 'https://www.correioelegante.studio' : 'http://localhost:5173')
-    : rawBaseUrl.replace(/\/+$/, '');
-
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ['card'],
-    line_items: [
-      {
-        price_data: {
-          currency: 'brl',
-          product_data: {
-            name: 'Correio Elegante Ilimitado (1 Mês)',
-            description: 'Acesso ilimitado para criação e envio de cartas e páginas por 30 dias.',
-          },
-          unit_amount: SUBSCRIPTION_PRICE_CENTS,
-        },
-        quantity: 1,
-      },
-    ],
-    mode: 'payment',
-    success_url: `${baseUrl}/planos/sucesso?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${baseUrl}/planos`,
-    customer_email: user.email,
-    metadata: {
-      resource_type: 'subscription',
-      userId,
-      planId: SUBSCRIPTION_PLAN_ID,
-    },
-  });
-
-  return {
-    sessionId: session.id,
-    checkoutUrl: session.url,
-    amount: SUBSCRIPTION_PRICE,
-    planId: SUBSCRIPTION_PLAN_ID,
   };
 }

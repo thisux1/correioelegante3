@@ -7,14 +7,12 @@ import {
   Check,
   Sparkles,
   Zap,
-  CreditCard,
   Smartphone,
   Copy,
   Clock,
   HelpCircle,
   ShieldCheck,
   Infinity as InfinityIcon,
-  ArrowRight,
   RefreshCw,
   Loader2,
   ChevronDown,
@@ -46,7 +44,7 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [loadingMethod, setLoadingMethod] = useState<'pix' | 'credit_card' | null>(null)
+  const [loadingMethod, setLoadingMethod] = useState<'pix' | null>(null)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileRef>(null)
   const [error, setError] = useState<string | null>(null)
@@ -135,35 +133,32 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
     }
   }
 
-  const handleStartCardStripe = async () => {
-    setIsLoading(true)
-    setLoadingMethod('credit_card')
-    setError(null)
-    try {
-      const { data } = await paymentService.createSubscriptionCard(turnstileToken || undefined)
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl
-      } else {
-        setError('Não foi possível redirecionar para o pagamento seguro no momento.')
-      }
-    } catch (err: unknown) {
-      turnstileRef.current?.reset()
-      const axiosErr = err as { response?: { data?: { error?: string } } }
-      setError(axiosErr.response?.data?.error || 'Erro ao iniciar pagamento com cartão.')
-    } finally {
-      setIsLoading(false)
-      setLoadingMethod(null)
-    }
-  }
-
   const handleCopyPix = async () => {
     if (!pixData?.pixQrCode) return
     try {
-      await navigator.clipboard.writeText(pixData.pixQrCode)
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(pixData.pixQrCode)
+      } else {
+        throw new Error('Clipboard API not available')
+      }
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch {
-      // Fallback manual
+      const textArea = document.createElement('textarea')
+      textArea.value = pixData.pixQrCode
+      textArea.style.position = 'fixed'
+      textArea.style.left = '-999999px'
+      textArea.style.top = '-999999px'
+      document.body.appendChild(textArea)
+      textArea.focus()
+      textArea.select()
+      try {
+        document.execCommand('copy')
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2500)
+      } finally {
+        document.body.removeChild(textArea)
+      }
     }
   }
 
@@ -202,10 +197,6 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
         {/* Header */}
         <ScrollReveal animateOnMount>
           <div className="mb-14 text-center">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary">
-              <Sparkles size={14} />
-              Planos e Assinaturas
-            </div>
             <h1 className="font-display text-4xl font-bold tracking-tight text-text sm:text-5xl md:text-6xl">
               Crie declarações <span className="text-gradient">sem limites</span>
             </h1>
@@ -277,12 +268,6 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
           <ScrollReveal animateOnMount delay={0.12}>
             <div className="relative h-full">
               <Card glass className="relative flex h-full flex-col justify-between p-8 sm:p-10 border-2 border-primary/40 shadow-xl bg-surface">
-                <div className="absolute -top-3.5 right-8">
-                  <span className="rounded-full bg-primary px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs">
-                    Mais Popular • Recomendado
-                  </span>
-                </div>
-
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -478,10 +463,8 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                 />
               </div>
 
-              <p className="text-xs font-semibold text-text-light">Escolha a forma de pagamento:</p>
-
               <div className="grid grid-cols-1 gap-3">
-                <div className="rounded-2xl border-2 border-emerald-200/80 bg-emerald-50/40 transition-all overflow-hidden">
+                <div className="rounded-2xl border-2 border-primary/25 bg-primary/5 transition-all overflow-hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -490,10 +473,10 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                       setIsPixExpanded((prev) => !prev)
                     }}
                     disabled={isLoading}
-                    className="w-full flex items-center justify-between p-4 text-left transition-all hover:bg-emerald-100/50 disabled:opacity-50 group"
+                    className="w-full flex items-center justify-between p-4 text-left transition-all hover:bg-primary/10 disabled:opacity-50 group"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm shadow-emerald-500/20">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-sm shadow-primary/25">
                         <Smartphone size={22} />
                       </div>
                       <div>
@@ -503,12 +486,12 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                     </div>
                     <div className="flex items-center gap-2">
                       {loadingMethod === 'pix' ? (
-                        <Loader2 size={20} className="animate-spin shrink-0 text-emerald-600" />
+                        <Loader2 size={20} className="animate-spin shrink-0 text-primary" />
                       ) : (
                         <ChevronDown
                           size={18}
                           className={`text-text-muted transition-transform duration-200 ${
-                            isPixExpanded ? 'rotate-180 text-emerald-600' : ''
+                            isPixExpanded ? 'rotate-180 text-primary' : ''
                           }`}
                         />
                       )}
@@ -522,7 +505,7 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="border-t border-emerald-200/60 bg-white/80 p-4"
+                        className="border-t border-primary/15 bg-white/80 p-4"
                       >
                         <div className="space-y-3 text-left">
                           <Input
@@ -544,7 +527,7 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                             type="button"
                             onClick={handleStartPix}
                             disabled={isLoading}
-                            className="w-full font-bold bg-emerald-600 hover:bg-emerald-700 text-white text-xs shadow-sm shadow-emerald-500/20"
+                            className="w-full font-bold text-xs"
                           >
                             {loadingMethod === 'pix' ? (
                               <span className="flex items-center justify-center gap-2">
@@ -560,28 +543,6 @@ export function Pricing({ isLoading: propIsLoading = false }: PricingProps = {})
                     )}
                   </AnimatePresence>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleStartCardStripe}
-                  disabled={isLoading}
-                  className="flex items-center justify-between rounded-2xl border-2 border-violet-200/80 bg-violet-50/40 p-4 text-left transition-all hover:border-violet-500 hover:bg-violet-50 hover:shadow-md disabled:opacity-50 group"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500 text-white shadow-sm shadow-violet-500/20">
-                      <CreditCard size={22} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-text">Cartão de Crédito</p>
-                      <p className="text-xs text-text-light">Stripe Checkout seguro</p>
-                    </div>
-                  </div>
-                  {loadingMethod === 'credit_card' ? (
-                    <Loader2 size={20} className="animate-spin shrink-0 text-violet-600" />
-                  ) : (
-                    <ArrowRight size={18} className="text-text-muted transition-transform group-hover:translate-x-1" />
-                  )}
-                </button>
               </div>
 
 

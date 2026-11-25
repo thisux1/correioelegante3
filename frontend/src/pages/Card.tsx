@@ -149,7 +149,7 @@ export function Card() {
         className="w-full max-w-lg relative z-10"
       >
         <CardTilt3D intensity={8}>
-          <div className="rounded-3xl border-2 border-border bg-gradient-to-br from-surface to-background p-10 shadow-2xl">
+          <div className="rounded-3xl border-2 border-border bg-gradient-to-br from-surface to-background p-6 sm:p-10 shadow-2xl">
             <div className="flex justify-center gap-2 mb-6">
               {[...Array(3)].map((_, i) => (
                 <motion.div

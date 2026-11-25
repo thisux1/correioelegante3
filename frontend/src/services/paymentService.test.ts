@@ -27,13 +27,13 @@ describe('paymentService', () => {
     })
   })
 
-  it('createCard envia payload generico para page', async () => {
-    vi.mocked(api.post).mockResolvedValue({ data: { sessionId: 'cs_123' } })
+  it('createPix envia payload generico para page', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { paymentId: 'ORD_123' } })
 
-    await paymentService.createCard({ resourceType: 'page', resourceId: '507f1f77bcf86cd799439022' })
+    await paymentService.createPix({ resourceType: 'page', resourceId: '507f1f77bcf86cd799439022' })
 
     expect(api.post).toHaveBeenCalledWith('/payments/create', {
-      paymentMethod: 'credit_card',
+      paymentMethod: 'pix',
       resourceType: 'page',
       resourceId: '507f1f77bcf86cd799439022',
     })

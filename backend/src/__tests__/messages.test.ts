@@ -274,7 +274,7 @@ describe('GET /api/messages/card/:id', () => {
         publishedAt: new Date(),
         paymentStatus: 'paid',
         paymentId: 'payment-123',
-        paymentProvider: 'mercadopago',
+        paymentProvider: 'pagbank',
         paymentMethod: 'pix',
         createdAt: new Date(),
         updatedAt: new Date(),

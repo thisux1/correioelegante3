@@ -18,7 +18,6 @@ const DEDUPE_WINDOW_MS = 15 * 60 * 1000;
 const recentAlertKeys = new Map<string, number>();
 
 export type AlertContext =
-  | 'stripe_webhook'
   | 'pagbank_webhook'
   | 'pagbank_order'
   | 'payment_sync'

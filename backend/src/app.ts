@@ -41,9 +41,6 @@ app.use(
           "'self'",
           "'unsafe-inline'",
           'https://challenges.cloudflare.com',
-          'https://js.stripe.com',
-          'https://sdk.mercadopago.com',
-          'https://http2.mlstatic.com',
           'https://assets.pagseguro.com.br',
           'https://assets.pagbank.com.br',
           'https://*.pagseguro.com',
@@ -56,9 +53,6 @@ app.use(
           'data:',
           'blob:',
           'https://res.cloudinary.com',
-          'https://*.stripe.com',
-          'https://*.mercadopago.com',
-          'https://http2.mlstatic.com',
           'https://*.pagseguro.com',
           'https://*.pagbank.com.br',
           'https://sandbox.api.pagseguro.com',
@@ -67,9 +61,6 @@ app.use(
         connectSrc: [
           "'self'",
           'https://challenges.cloudflare.com',
-          'https://api.stripe.com',
-          'https://api.mercadopago.com',
-          'https://*.mercadopago.com',
           'https://api.pagseguro.com',
           'https://sandbox.api.pagseguro.com',
           'https://*.pagbank.com.br',
@@ -79,12 +70,6 @@ app.use(
         frameSrc: [
           "'self'",
           'https://challenges.cloudflare.com',
-          'https://js.stripe.com',
-          'https://hooks.stripe.com',
-          'https://www.mercadopago.com',
-          'https://www.mercadopago.com.br',
-          'https://*.mercadopago.com',
-          'https://*.mercadopago.com.br',
           'https://*.pagseguro.com',
           'https://*.pagbank.com.br',
         ],
@@ -129,13 +114,10 @@ app.use(rateLimit({
   legacyHeaders: false,
 }));
 
-// Parsing — express.json() com rawBody capture para webhooks e limite seguro de 2mb
+// Parsing — express.json() com limite seguro de 2mb
 app.use(
   express.json({
     limit: '2mb',
-    verify: (req: any, _res, buf) => {
-      req.rawBody = buf;
-    },
   })
 );
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));

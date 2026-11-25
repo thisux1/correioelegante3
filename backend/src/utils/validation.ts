@@ -72,8 +72,8 @@ const cardDataSchema = z.object({
 }).optional();
 
 export const createSubscriptionPaymentSchema = z.object({
-  paymentMethod: z.enum(['pix', 'credit_card', 'pagbank_card', 'mercadopago_checkout'], {
-    errorMap: () => ({ message: 'Método de pagamento inválido. Use "pix", "credit_card", "pagbank_card" ou "mercadopago_checkout".' }),
+  paymentMethod: z.enum(['pix'], {
+    errorMap: () => ({ message: 'Método de pagamento inválido. Use "pix".' }),
   }),
   planId: z.enum(['monthly_unlimited']).optional().default('monthly_unlimited'),
   customer: customerSchema,
@@ -82,8 +82,8 @@ export const createSubscriptionPaymentSchema = z.object({
 });
 
 export const createPaymentSchema = z.object({
-  paymentMethod: z.enum(['pix', 'credit_card', 'pagbank_card', 'mercadopago_checkout'], {
-    errorMap: () => ({ message: 'Método de pagamento inválido. Use "pix", "credit_card", "pagbank_card" ou "mercadopago_checkout".' }),
+  paymentMethod: z.enum(['pix', 'pagbank_card'], {
+    errorMap: () => ({ message: 'Método de pagamento inválido. Use "pix" ou "pagbank_card".' }),
   }),
   messageId: z
     .string()

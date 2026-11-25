@@ -135,9 +135,13 @@ function buildLocalSnapshot(params: {
   }
 }
 
-function useFeedbackAutoDismiss(feedback: string | null, setFeedback: (value: string | null) => void) {
+function useFeedbackAutoDismiss(
+  feedback: string | null,
+  saveState: SaveState,
+  setFeedback: (value: string | null) => void,
+) {
   useEffect(() => {
-    if (!feedback) {
+    if (!feedback || saveState === 'error') {
       return
     }
 
@@ -146,7 +150,7 @@ function useFeedbackAutoDismiss(feedback: string | null, setFeedback: (value: st
     }, 4000)
 
     return () => window.clearTimeout(timeoutId)
-  }, [feedback, setFeedback])
+  }, [feedback, saveState, setFeedback])
 }
 
 function useSaveStateAutoReset(saveState: SaveState, setSaveState: (value: SaveState) => void) {
@@ -676,7 +680,7 @@ export function Editor() {
     visibility,
   ])
 
-  useFeedbackAutoDismiss(feedback, setFeedback)
+  useFeedbackAutoDismiss(feedback, saveState, setFeedback)
   useSaveStateAutoReset(saveState, setSaveState)
   useTemplateBootstrap({
     pageIdFromRoute,

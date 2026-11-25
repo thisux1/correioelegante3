@@ -135,8 +135,8 @@ export function CardDeck() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-text-light/70 flex items-center gap-1">
                 <Sparkles size={11} className="text-primary" /> Toque para explorar
               </span>
-              <div className="h-6 w-6 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 shadow-sm flex items-center justify-center text-white text-[10px] font-serif font-bold">
-                ♥
+              <div className="h-6 w-6 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 shadow-sm flex items-center justify-center text-white">
+                <Heart size={12} className="fill-white" />
               </div>
             </div>
           </motion.div>

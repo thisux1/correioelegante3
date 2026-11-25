@@ -150,7 +150,7 @@ describe('Subscription API & Logic', () => {
 
       const result = await subscriptionService.activateUserSubscription({
         userId: USER_ID,
-        provider: 'mercadopago',
+        provider: 'pagbank',
         providerPaymentId: 'mp_pay_already_processed',
       });
 

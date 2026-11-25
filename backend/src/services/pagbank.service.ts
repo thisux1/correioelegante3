@@ -727,7 +727,7 @@ export async function handleWebhook(payload: Record<string, unknown>): Promise<P
     if (userId) {
       await activateUserSubscription({
         userId,
-        provider: 'pagbank' as unknown as 'mercadopago', // provider salvo como pagbank
+        provider: 'pagbank',
         providerPaymentId: order.id || `pagbank_${Date.now()}`,
         paymentMethod: 'pix',
       });
